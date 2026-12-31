@@ -1,0 +1,42 @@
+# demo.ada-s.com : les règles communes
+
+Un dépôt, un projet Netlify, **un dossier = une démo**. Travailler dans le dossier demandé, ne toucher à `moteur/` que si toutes les démos en profitent.
+
+| Dossier | Adresse | État |
+|---|---|---|
+| `cerveau/` | `/cerveau/` | Le cerveau d'entreprise, première version |
+| `onboarding/` | `/onboarding/` | L'accueil d'un nouveau client en cabinet comptable. Copie de `portfolio-demo-onboarding-accountant`, seule démo avec un build (Vite) |
+| `comptables/`, `logistique/` | | À venir |
+
+## Le moteur
+
+Une démo sans build = un `index.html` et un `scenario.js`. Le scénario contient les fichiers de contexte, les outils, les rôles, les demandes et le guide. Il ne contient pas de code d'affichage.
+
+- `moteur/maquette.js` monte l'écran, le guide et la fin.
+- `moteur/schema.js` dessine le schéma, `moteur/rendu.js` les fichiers et les réponses, `moteur/deroule.js` gère le rythme.
+- `moteur/liens.js` contient les liens des boutons de fin.
+- `moteur/style.css` suit `_Handbook/_Context/design-system.md` (SharePoint) : papier, encre, acier, angles droits. La couleur sert à dire de quel fichier vient une phrase.
+
+**Une phrase de la réponse cite sa source** : `s('texte', 'procedure', 'validite')` renvoie à la ligne `validite` du fichier `procedure`. `trou()` marque ce qui manque, `invente()` ce que l'IA a inventé.
+
+## Ajouter une démo
+
+1. Créer le dossier avec son `index.html` et son `scenario.js`, sur le modèle de `cerveau/`.
+2. L'ajouter à la copie dans `scripts/construire.sh`.
+3. Ouvrir sa carte dans `index.html`.
+4. Écrire son test : toutes les combinaisons doivent rester cohérentes.
+
+## Vérifier
+
+`npm test` pour les scénarios, `npm run build` pour tout construire dans `_site/`, `npm run dev` pour voir les démos sans build sur `localhost:8080`.
+
+## Garde-fous IA
+
+- Aucun appel à une vraie IA, aucune donnée envoyée, aucune clé, aucune mesure d'audience. Afficher « Démonstration, réponses préparées, données fictives ».
+- Tout est fictif. Vérifier qu'un nom d'entreprise inventé n'existe pas.
+- Pas de logo de Claude, Microsoft ou d'un autre éditeur : le nom en texte suffit.
+- Aucun élément d'un client réel, même déguisé.
+- Pas de champ libre où le visiteur devrait écrire : des choix.
+- L'humain relit toujours avant un envoi, et la démo le montre.
+- `noindex` (balise et en-tête Netlify) tant qu'Amaury n'a pas validé.
+- Ce dépôt est public : pas de note interne, pas de prix, pas de nom de prospect en plus de ceux déjà présents.

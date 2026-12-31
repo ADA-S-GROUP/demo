@@ -1,0 +1,16 @@
+# demo.ada-s.com : toutes les démos d'ADA's Group, un dossier par démo.
+[build]
+  command = "bash scripts/construire.sh"
+  publish = "_site"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # À retirer démo par démo, quand Amaury a validé.
+    X-Robots-Tag = "noindex, nofollow"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
