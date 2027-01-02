@@ -7,6 +7,7 @@ import { calcul, retenus, sujets } from './vente.js';
 import { esc, fleche, immobile, poserBulle, txt } from './dessin.js';
 import { contexte } from './vues/contexte.js';
 import { pilotage } from './vues/pilotage.js';
+import { matinee } from './vues/matinee.js';
 import { flux } from './vues/flux.js';
 import { enquete } from './vues/enquete.js';
 import { manuel } from './vues/manuel.js';
@@ -15,15 +16,16 @@ import { vueOperation } from './vues/operation.js';
 import { donnees } from './vues/donnees.js';
 import { bandeau, vous } from './vues/vous.js';
 
-const vues = { contexte, pilotage, flux, enquete, manuel, projets, operation: vueOperation, donnees, vous };
+const vues = { contexte, pilotage, journee: matinee, flux, enquete, manuel, projets, operation: vueOperation, donnees, vous };
 // Le fil de la démo, dans l'ordre où elle se raconte.
-const parcours = ['contexte', 'pilotage', 'flux', 'enquete', 'manuel', 'projets', 'operation', 'donnees', 'vous'];
+const parcours = ['contexte', 'pilotage', 'journee', 'flux', 'enquete', 'manuel', 'projets', 'operation', 'donnees', 'vous'];
 const icone = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
-// Le menu : l'adresse, le nom, le nom court pour un téléphone, le dessin. Les quatre de « L'outil » restent en bas de l'écran d'un téléphone.
+// Le menu : l'adresse, le nom, le nom court pour un téléphone, le dessin. Ceux de « L'outil » restent en bas de l'écran d'un téléphone, sauf l'opération, rangée dans « Plus ».
 const menu = [
   ['', [['contexte', 'Contexte', 'Contexte', 'M12 21S5 14.5 5 9.5A7 7 0 0 1 19 9.5C19 14.5 12 21 12 21ZM12 12A2.5 2.5 0 1 0 12 7A2.5 2.5 0 0 0 12 12Z']]],
   ['L’outil', [
     ['pilotage', 'Pilotage', 'Pilotage', 'M4 20V12H8V20ZM10 20V4H14V20ZM16 20V9H20V20Z'],
+    ['journee', 'La journée', 'Journée', 'M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM12 7V12L16 14'],
     ['flux', 'Le flux', 'Le flux', 'M2 9H7V15H2ZM17 9H22V15H17ZM7 12H16M13 9L16 12L13 15M19.5 9V3M19.5 15V21'],
     ['operation', 'L’opération', 'Opération', 'M4 21V3M4 4H19L15 8.5L19 13H4'],
     ['donnees', 'Les données', 'Données', 'M4 6C4 4 8 3 12 3S20 4 20 6S16 9 12 9S4 8 4 6ZM4 6V18C4 20 8 21 12 21S20 20 20 18V6M4 12C4 14 8 15 12 15S20 14 20 12'],
@@ -36,7 +38,7 @@ const menu = [
 
 export function monter(hote) {
   const etat = {
-    regles: { ...TOUTES }, decisions: {}, pistes: {}, alerte: false, suivi: null, ecarts: [], operation: { ...depart },
+    regles: { ...TOUTES }, decisions: {}, pistes: {}, alerte: false, suivi: null, ecarts: [], operation: { ...depart }, plans: {}, mode: 'maintenant', reprises: [],
     vous: {}, chiffres: Object.fromEntries(Object.entries(calcul).map(([id, c]) => [id, c.depart])),
   };
   const entree = ([id, nom, court, d]) => `<button data-aller="${id}">${icone(d)}<span data-court="${esc(court)}">${esc(nom)}</span><i class="pastille" data-pastille="${id}" hidden></i></button>`;
@@ -72,8 +74,8 @@ export function monter(hote) {
     main.innerHTML = v.html + (s ? bandeau(s, etat) : '') + (v.suite ? `<button class="suite" data-aller="${v.suite[1]}" style="--pas:${(pas + 1) / parcours.length}"><small>Ensuite</small><span>${txt(v.suite[0])}</span>${fleche}</button>` : '');
     const actif = nom === 'enquete' ? 'flux' : nom;
     for (const b of hote.querySelectorAll('.rail [data-aller], .feuille--menu [data-aller]')) b.toggleAttribute('aria-current', b.dataset.aller === actif && !b.matches('.rail__marque'));
-    hote.querySelector('.plus').toggleAttribute('aria-current', ['contexte', 'manuel', 'projets'].includes(actif));
-    v.apres?.(main);
+    hote.querySelector('.plus').toggleAttribute('aria-current', ['contexte', 'manuel', 'projets', 'operation'].includes(actif));
+    v.apres?.(main, etat);
     pastilles();
   }
   function aller(adresse) {

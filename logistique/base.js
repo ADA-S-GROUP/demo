@@ -7,6 +7,9 @@ import { commandes as choixCanettes } from './operation.js';
 import { cas, causes, motifs, passage, regleProposee, regles } from './pilotage.js';
 import { gamme, iso, prevision, suivi, versions } from './suivi.js';
 import { brasserie } from './brasserie.js';
+import { heure, horaires } from './equipe.js';
+import { causeDe, journal as actionsDuJournal, siteDe, toutLeJournal } from './journal.js';
+import { ordrePostes, postes } from './postes.js';
 
 const nombre = (n) => Math.round(n);
 // ---------- Ce qui ne change presque pas ----------
@@ -53,11 +56,16 @@ export function decisions(etat = {}) {
     ...(etat.alerte ? [ici('Manuel, nouvelle règle', regleProposee.nom)] : []),
     ...regles.filter((r) => etat.regles && !etat.regles[r.id]).map((r) => ici(`Manuel : ${r.nom}`, 'Règle coupée')),
     ...(o?.decidee ? [ici('Édition football, fin sur la ligne', `Semaine ${o.arret}`), ici('Édition football, canettes', choixCanettes.find((c) => c.id === o.commande).nom)] : []),
+    ...(etat.reprises ?? []).map((id) => { const a = actionsDuJournal.find((x) => x.id === id); return ici(`Journal : ${a.t.toLowerCase()}`, `Essayer aussi à ${siteDe[a.essayer]}`); }),
     ...(etat.ecarts ?? []).map((x) => ici(`Écart signalé : ${x.quoi}, ${x.ou}`, x.raison)),
     ...[...passees].reverse(),
   ];
 }
 const manuel = (etat) => [...regles.map((r) => ({ regle: r.id, etape: r.etape, nom: r.nom, active: etat.regles?.[r.id] === false ? 'non' : 'oui' })), { regle: regleProposee.id, etape: regleProposee.etape, nom: regleProposee.nom, active: etat.alerte ? 'oui' : 'à valider' }];
+
+// Ce que chaque métier publie : le même fichier part dans SAP et reste ici, avec son heure.
+const plans = (etat) => { const h = horaires('maintenant'); return ordrePostes.map((id) => ({ plan: id, metier: brasserie.etapes[id].metier, fichier: postes[id].sortie.fichier, lignes: postes[id].sortie.lignes(etat).length, heure: heure(h[id].fin), etat: etat.plans?.[id]?.publie ? 'publié' : 'à relire' })); };
+const journal = (etat) => toutLeJournal(etat).map((a) => ({ action: a.t, site: a.de, avec: a.avec.map((x) => siteDe[x]).join(', '), cause: causeDe(a), metier: a.qui, etat: a.etat === 'fait' ? 'terminé' : a.etat === 'cours' ? 'en cours' : 'à faire', pour: a.pour }));
 
 // ---------- Les tables ----------
 // famille : fixe, nuit, equipe. source : d'où viennent les lignes. liens : la colonne qui mène à une autre table.
@@ -72,6 +80,8 @@ const definitions = [
   { id: 'production', famille: 'nuit', dit: 'Prévu et sorti, ligne par ligne, jour par jour.', source: 'atelier', lignes: () => production, liens: {} },
   { id: 'camions', famille: 'nuit', dit: 'Les camions construits pour demain.', source: 'outil', lignes: () => camions, liens: { depart: 'sites', arrivee: 'sites' } },
   { id: 'livraisons', famille: 'nuit', dit: 'La date promise par le fournisseur, et la date annoncée.', source: 'fournisseur', lignes: () => livraisons, liens: {} },
+  { id: 'plans', famille: 'equipe', dit: 'Le plan de chaque métier, prêt à partir dans SAP. Tout le monde voit la même version.', source: 'equipe', lignes: plans, liens: {} },
+  { id: 'journal', famille: 'equipe', dit: 'Les actions ouvertes par les huit sites, et qui y travaille.', source: 'equipe', lignes: journal, liens: { site: 'sites' } },
   { id: 'regles', famille: 'equipe', dit: 'Le manuel, lu par l’outil.', source: 'equipe', lignes: manuel, liens: {} },
   { id: 'decisions', famille: 'equipe', dit: 'Qui a décidé quoi, et quand. Vos choix dans cette démo sont en haut.', source: 'equipe', lignes: decisions, liens: {} },
   { id: 'ruptures', famille: 'equipe', dit: 'Le motif noté dans l’urgence, et la cause trouvée après.', source: 'equipe', lignes: () => ruptures, liens: {} },
@@ -82,7 +92,7 @@ export const tables = (etat = {}) => definitions.map((t) => ({ ...t, lignes: t.l
 
 // Les heures sont celles de la dernière mise à jour, ce mardi 8 juin.
 export const sources = {
-  gestion: { nom: 'Le logiciel de gestion', quand: 'Ce matin, 5 h 10', comment: 'Lu chaque nuit' },
+  gestion: { nom: 'SAP, le logiciel de gestion', quand: 'Ce matin, 5 h 10', comment: 'Lu chaque nuit' },
   entrepots: { nom: 'Le logiciel des entrepôts', quand: 'Ce matin, 7 h 45', comment: 'Lu toutes les heures' },
   atelier: { nom: 'La base de la production', quand: 'Ce matin, 6 h', comment: 'Lue à chaque équipe' },
   prevision: { nom: 'Le fichier de prévision', quand: 'Hier, 9 h 30', comment: 'Déposé chaque lundi' },

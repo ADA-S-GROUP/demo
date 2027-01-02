@@ -1,6 +1,7 @@
 // Le cadre de la démo : qui est Houblonval, ce qu'elle vend, et comment une bière arrive chez le client.
 import { brasserie as b } from '../brasserie.js';
-import { carte, compter, esc, flux, nb, txt } from '../dessin.js';
+import { ordrePostes, postes } from '../postes.js';
+import { carte, compter, esc, fleche, flux, nb, txt } from '../dessin.js';
 
 // La fiche d'une étape, sous le schéma ou dans une feuille sur téléphone.
 const fiche = (e) => `<div><h3>${txt(e.question)}</h3><p>${esc(e.metier)}<br><small>Dans les offres d’emploi : ${esc(e.aussi)}</small></p></div>
@@ -14,6 +15,9 @@ export function contexte() {
       <dl>${b.chiffres.map((c) => `<div><dt>${nb(c.n)}</dt><dd>${txt(c.t)}</dd></div>`).join('')}</dl>
       <div class="heros__actions"><button class="btn" data-aller="pilotage">Ouvrir l’outil</button><button class="btn btn--clair" data-aller="vous">Et chez vous ?</button></div></div>${carte(b)}
       <p class="heros__cle"><span><i class="carre"></i>Brasserie</span><span><i></i>Entrepôt</span></p></section>
+    <section class="bloc montre"><h2>${txt(b.montre.titre)}</h2><p class="chapo">${txt(b.montre.texte)}</p>
+      <dl>${b.montre.points.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${txt(d)}</dd></div>`).join('')}</dl>
+      <div class="places"><h3>Prenez la place de quelqu’un</h3><button class="places__chef" data-aller="pilotage"><b>Responsable supply chain</b><span>Toute la journée sur un écran</span>${fleche}</button><ul>${ordrePostes.map((id) => `<li><button data-aller="flux/${id}" data-poste><b>${esc(b.etapes[id].metier)}</b><span>${txt(postes[id].plan)}</span></button></li>`).join('')}</ul></div></section>
     <section class="bloc deux"><div><h2>Ce qu’on vend</h2>
       <table class="gamme"><thead><tr><th><span class="cache">Bière</span></th>${b.formats.map((f) => `<th scope="col">${esc(f.nom)}</th>`).join('')}</tr></thead>
       <tbody>${b.bieres.map((x) => `<tr class="${x.limitee ? 'limitee' : ''}"><th scope="row"><i style="background:${x.robe}"></i>${esc(x.nom)}</th>${b.formats.map((f) => `<td>${x.en.includes(f.id) ? '<i></i><span class="cache">oui</span>' : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -22,7 +26,8 @@ export function contexte() {
       ${flux(b.etapes)}<div class="fiche fiche--bas" aria-live="polite"></div></section>
     <p class="note-bas">Houblonval n’existe pas. Les villes servent de décor, les chiffres et les clients sont inventés.</p>
     <dialog class="feuille" aria-label="Une étape du flux"><div class="fiche"></div><button class="btn fermer">Fermer</button></dialog>`,
-    apres(el) {
+    apres(el, etat) {
+      for (const p of el.querySelectorAll('[data-poste]')) p.onclick = () => { etat.auPoste = true; };
       el.querySelectorAll('.heros dt').forEach((d, i) => compter(d, b.chiffres[i].n, { ms: 1400 }));
       const bas = el.querySelector('.fiche--bas'), feuille = el.querySelector('dialog');
       const montrer = (id, clic) => {

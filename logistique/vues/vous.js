@@ -12,12 +12,13 @@ export function bandeau(s, etat) {
     ${rep === undefined ? '' : `<p aria-live="polite">${p ? `<b>${p === 2 ? 'C’est un sujet.' : 'À vérifier.'}</b> ${txt(`On mesurerait d’abord : ${s.mesure[0].toLowerCase()}${s.mesure.slice(1)}`)}` : '<b>Tant mieux.</b> Ce n’est pas par là qu’il faut commencer.'}<button class="lien" data-aller="vous">${n ? `Voir ${n > 1 ? `vos ${n} sujets` : 'votre sujet'}` : 'Voir les autres questions'}</button></p>`}</section>`;
 }
 
+const EN_LETTRES = { 7: 'sept', 8: 'huit', 9: 'neuf', 10: 'dix' }, maj = (t) => t[0].toUpperCase() + t.slice(1);
 const montant = (id, v) => (calcul[id].unite === '€' ? `${nb(v)}&nbsp;€` : calcul[id].unite ? `${v}&nbsp;${calcul[id].unite}` : v);
 
 export function vous({ etat }) {
   return {
     html: `
-    <header class="tete"><h1>Et chez vous ?</h1><p>Houblonval est inventée, ses problèmes non. Sept questions : on voit tout de suite par où commencer. Vos réponses restent dans cette page, rien n’est envoyé.</p></header>
+    <header class="tete"><h1>Et chez vous ?</h1><p>Houblonval est inventée, ses problèmes non. ${maj(EN_LETTRES[sujets.length] ?? String(sujets.length))} questions : on voit tout de suite par où commencer. Vos réponses restent dans cette page, rien n’est envoyé.</p></header>
     <section class="sujets"><ol>${sujets.map((s) => `<li data-sujet="${s.id}"><h2>${txt(s.question)}</h2>${choixDe(s, etat.vous[s.id])}</li>`).join('')}</ol><aside aria-live="polite"></aside></section>
     <section class="bloc cout"><div class="cout__choix"><h2>Ce que ça vous coûte, avec vos chiffres</h2><p class="chapo">Des valeurs d’exemple sont cochées. Mettez les vôtres.</p>${Object.entries(calcul).map(([id, c]) => `<div><h3>${txt(c.t)}</h3><div class="choix" role="group" aria-label="${esc(c.t)}">${c.choix.map((v) => `<button data-calcul="${id}|${v}">${montant(id, v)}</button>`).join('')}</div></div>`).join('')}</div>
       <div class="cout__total"><p class="grand"><span data-euros></span>&nbsp;€</p><p data-formule-euros></p><p class="grand"><span data-jours></span>&nbsp;jours</p><p data-formule-jours></p><p class="cout__note">Tout ne disparaîtra pas : une partie des transferts est normale. Ce chiffre dit seulement si ça vaut la peine de mesurer.</p></div></section>

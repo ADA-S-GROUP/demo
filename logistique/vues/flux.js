@@ -1,8 +1,9 @@
-// Le flux, étape par étape. Chaque étape : une question, une image, ce que l'outil fait seul, ce que vous décidez.
+// Le flux, étape par étape. En haut, l'histoire : une question, une image, qui fait quoi. En dessous, l'écran de travail, puis de quoi vérifier.
 import { brasserie } from '../brasserie.js';
 import { allouer, charger, commandes, entrepots, familles, LIMITE_QUAI, PLACES, produits, tousLesCamions, TOUTES, transport } from '../journee.js';
 import { cas, etatDuFlux, regles, vues as images } from '../pilotage.js';
 import { metier } from './metier.js';
+import { poste } from './poste.js';
 import { verifier } from './verifier.js';
 import { coche, esc, fleche, immobile, nb, txt } from '../dessin.js';
 
@@ -57,6 +58,7 @@ function pluie(el, etat, { animer = true } = {}) {
   el.querySelector('[data-pluie-titre]').textContent = `${auto} commandes sur ${commandes.length} ont trouvé leur stock toutes seules`;
   el.querySelector('[data-pluie-texte]').innerHTML = txt(`${main ? `${main} attendent quelqu’un, parce qu’une règle est coupée dans le manuel. ` : ''}${reste ? `${reste > 1 ? `${reste} manquent` : 'Une manque'} de stock : c’est là que l’équipe a besoin de temps.` : 'Les trois ruptures du matin ont une solution.'}`);
   el.querySelector('[data-cle-main]').hidden = !main;
+  if (L < 100) return; // la page n'a pas encore sa largeur : le dessin se fait dès qu'elle l'a
   const colonnes = 5, parLigne = 6, l = L / colonnes, pas = Math.min(26, Math.floor((l - 12) / parLigne)), t = pas - 4, haut = 72, regle = 40, bas = haut + regle + 28;
   const rangs = {};
   const jetons = lignes.map((c, i) => {
@@ -127,24 +129,31 @@ export function flux(ctx, demandee) {
     suite: id === 'allocation' ? ['Chercher la cause', `enquete/${ouvert.id in etat.decisions ? 'girouette' : Object.keys(etat.decisions).at(-1) ?? 'girouette'}`] : suites[id],
     html: `
     <nav class="etapes" aria-label="Les étapes du flux">${ordre.map((x) => `<button data-aller="flux/${x}" ${x === id ? 'aria-current="step"' : ''}><span>${esc(brasserie.etapes[x].nom)}</span>${etatDuFlux[x].alerte ? '<i title="À regarder"></i>' : ''}</button>`).join('')}</nav>
-    <header class="tete"><h1>${txt(e.question)}</h1><p>${esc(e.metier)}. ${txt(e.fait)}</p></header>
+    <header class="tete"><h1>${txt(e.question)}</h1><p>${esc(e.metier)}. ${txt(e.fait)}</p><button class="lien" data-descendre>Aller à son écran de travail</button></header>
     ${dessins[id]()}
     <section class="bloc partage"><div><h3>L’outil</h3><p>${txt(e.outil)}</p>${siennes.length ? `<p class="partage__regles">${siennes.map((r) => `<button class="lien" data-aller="manuel/${r.id}">${txt(r.nom)}</button>`).join('')}</p>` : ''}</div><div><h3>Vous</h3><p>${txt(e.vous)}</p></div></section>
+    <section class="poste" id="poste"></section>
     <section class="bloc bloc--carte verif" id="verifier"></section>`,
     apres(el) {
       el.querySelector('.etapes [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
-      const bas = el.querySelector('#verifier');
-      if (id !== 'allocation') metier(bas, id, ctx);
+      const bas = el.querySelector('#verifier'), ecran = el.querySelector('#poste');
+      el.querySelector('[data-descendre]').onclick = () => ecran.scrollIntoView({ behavior: immobile() ? 'auto' : 'smooth' });
+      if (etat.auPoste) { etat.auPoste = false; requestAnimationFrame(() => ecran.scrollIntoView()); }
+      let rafraichir;
+      if (id !== 'allocation') { rafraichir = poste(ecran, id, ctx); metier(bas, id, ctx); }
       else {
         pluie(el, etat);
-        const graphe = verifier(bas, etat, ouvert.id), refaire = () => pluie(el, etat, { animer: false });
+        const graphe = verifier(bas, etat, ouvert.id);
+        // Un choix se fait en haut ou dans l'écran de travail : les deux disent la même chose.
+        const choisi = poste(ecran, id, ctx, (c) => { pluie(el, etat, { animer: false }); lesCas(el.querySelector('#cas'), etat, c, refaire, graphe); graphe.suivre(c); });
+        const refaire = () => { pluie(el, etat, { animer: false }); if (etat.plans.allocation) etat.plans.allocation.publie = false; choisi(); };
         lesCas(el.querySelector('#cas'), etat, ouvert.id, refaire, graphe);
         // On arrive du tableau des jours de stock : droit au graphique.
         if (etat.descendre) { etat.descendre = false; requestAnimationFrame(() => bas.scrollIntoView()); }
         el.querySelector('[data-rejouer]').onclick = () => pluie(el, etat);
         el.querySelector('.pluie').onclick = (ev) => { const j = ev.target.closest('[data-cas]'); if (j) { lesCas(el.querySelector('#cas'), etat, j.dataset.cas, refaire, graphe); graphe.suivre(j.dataset.cas); el.querySelector('#cas').scrollIntoView({ behavior: 'smooth' }); } };
-        let largeur = el.clientWidth;
-        new ResizeObserver(() => { if (el.querySelector('.pluie') && el.clientWidth !== largeur) { largeur = el.clientWidth; pluie(el, etat, { animer: false }); } }).observe(el.querySelector('.pluie').parentElement);
+        let largeur = el.querySelector('.pluie').clientWidth;
+        new ResizeObserver(() => { const l = el.querySelector('.pluie')?.clientWidth; if (l && l !== largeur) { largeur = l; pluie(el, etat, { animer: false }); } }).observe(el.querySelector('.pluie').parentElement);
       }
       if (id === 'deploiement') {
         const trajet = { de: 'strasbourg', vers: 'lyon' };
@@ -154,6 +163,7 @@ export function flux(ctx, demandee) {
           if (!b) return;
           if (b.dataset.de) trajet.de = b.dataset.de; else if (b.dataset.vers) trajet.vers = b.dataset.vers; else etat.regles[b.dataset.bascule] = !etat.regles[b.dataset.bascule];
           convoi(el, etat, trajet);
+          if (b.dataset.bascule) rafraichir();
         });
       }
     },

@@ -4,6 +4,14 @@
 // poids : 2, un sujet à regarder ; 1, à vérifier ; 0, rien à faire. vue : là où la question apparaît dans la démo.
 export const sujets = [
   {
+    id: 'temps', vue: 'pilotage', question: 'Dans la semaine de votre équipe, combien de temps pour améliorer ?', reponses: [['Presque rien', 2], ['Quelques heures', 1], ['Un jour ou plus', 0]],
+    titre: 'L’équipe fait tourner, elle n’améliore plus', mesure: 'Une semaine de travail de l’équipe, tâche par tâche : ce qui fait tourner la journée, ce qui l’améliore.', voir: ['Le temps de l’équipe', 'pilotage'],
+  },
+  {
+    id: 'macro', vue: 'flux/deploiement', question: 'Un fichier Excel à macros tient vos envois. Qui sait encore le corriger ?', reponses: [['Plus personne', 2], ['Une seule personne', 1], ['L’équipe', 0]],
+    titre: 'Un fichier Excel que personne n’ose toucher', mesure: 'Ce que le fichier prend, ce qu’il calcule, ce qu’il sort. Et ce qu’on refait à la main après lui.', voir: ['L’écran qui le remplace', 'flux/deploiement'],
+  },
+  {
     id: 'refait', vue: 'flux/allocation', question: 'Vos équipes refont à la main ce que le logiciel propose ?', reponses: [['Presque toujours', 2], ['Parfois', 1], ['Non', 0]],
     titre: 'Le logiciel ne connaît pas le terrain', mesure: 'Pendant deux semaines, la part des propositions gardées telles quelles. Et pour les autres, pourquoi.', voir: ['Les camions construits avec vos règles', 'flux/deploiement'],
   },
@@ -47,18 +55,18 @@ export const compte = ({ transferts, camion, heures }) => ({ euros: transferts *
 // Comment on travaille. Pas de durée ni de prix : ça se décide ensemble.
 export const demarche = [
   { t: 'On se parle', d: 'Trente minutes. Vous nous montrez comment vous décidez d’un envoi, avec vos écrans.', avez: 'Un avis franc : il y a un sujet, ou il n’y en a pas.' },
-  { t: 'On mesure', d: 'On vient sur place, on suit une commande du début à la fin, et on lit vos données.', avez: 'Ce que le problème coûte, d’où il vient, et ce que ça rapporte de le régler.' },
+  { t: 'On mesure', d: 'On s’assoit à côté de chaque métier. On note ce qu’il prend, ce qu’il sort, et pour qui.', avez: 'Ce que le problème coûte, d’où il vient, et ce que ça rapporte de le régler.' },
   { t: 'On choisit', d: 'Une règle d’organisation, un logiciel du marché ou un outil sur mesure. On ne vend pas de licence.', avez: 'Une décision, avec ses raisons. Vous pouvez vous arrêter là.' },
-  { t: 'On met en place, et on tient', d: 'Une étape du flux à la fois, avec les gens qui s’en servent. On mesure avant et après.', avez: 'Un outil que votre équipe sait corriger, et un point chaque semaine pour que ça dure.' },
+  { t: 'On met en place, et on tient', d: 'Un fichier remplacé à la fois, avec les gens qui s’en servent. Vos logiciels ne bougent pas.', avez: 'Une équipe qui a retrouvé du temps, et un point chaque semaine pour bien l’utiliser.' },
 ];
 export const garde = [
+  ['Vos logiciels', 'SAP reste en place, ou le vôtre. L’outil y lit ses données et y renvoie vos plans.'],
   ['Vos données', 'Une base SQL, chez vous. N’importe quel informaticien sait l’ouvrir.'],
   ['Vos règles', 'Un manuel écrit en français. L’outil le suit, un nouveau le lit.'],
-  ['Votre outil', 'Le code est à vous, sans licence par utilisateur.'],
-  ['Votre liberté', 'L’IA se remplace. Nous aussi.'],
+  ['Votre outil', 'Le code est à vous, sans licence par utilisateur. L’IA se remplace, nous aussi.'],
 ];
 export const pour = {
-  oui: ['Vous stockez à plusieurs endroits, et vous décidez vous-même des envois.', 'Une ou deux personnes font tout tenir, souvent dans un fichier Excel.', 'Vous voulez comprendre d’où vient le problème avant d’acheter un outil.'],
+  oui: ['Vous stockez à plusieurs endroits, et vous décidez vous-même des envois.', 'Un fichier Excel à macros fait tenir la journée, avec une ou deux personnes derrière.', 'Vous voulez que votre équipe passe du temps à améliorer, pas seulement à faire tourner.'],
   non: ['Vous cherchez un logiciel à installer demain matin, sans rien changer au reste.', 'Personne chez vous n’a le temps d’expliquer comment le travail se fait vraiment.'],
 };
 

@@ -2,6 +2,7 @@
 import { controles, csv, familles, questions, sources, tables } from '../base.js';
 import { entrepots } from '../journee.js';
 import { coche, esc, fleche, immobile, nb, txt } from '../dessin.js';
+import { copier, libre, telecharger } from './fichier.js';
 
 const PAGE = 8;
 const valeur = (v) => (v === null || v === undefined ? '<span class="vide">vide</span>' : typeof v === 'number' ? nb(v, Number.isInteger(v) ? 0 : 1) : esc(v));
@@ -11,12 +12,6 @@ const grille = (lignes, { titre, liens = {}, neuves = () => false }) => {
     <tbody>${lignes.map((l) => `<tr class="${neuves(l) ? 'neuve' : ''}">${cols.map((c) => `<td class="${droite.has(c) ? 'n' : ''}">${valeur(l[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 };
 const colorer = (sql) => esc(sql).replace(/\b(SELECT|FROM|JOIN|ON|WHERE|AND|GROUP BY|ORDER BY|LIMIT|AS|DESC|SUM|COUNT|DISTINCT|ROUND|ABS|IS NOT NULL|IS NULL|NOT IN|HAVING)\b/g, '<b>$1</b>');
-const copier = async (bouton, texte) => {
-  const avant = bouton.innerHTML;
-  try { await navigator.clipboard.writeText(texte); bouton.innerHTML = `${coche}Copié`; } catch { bouton.textContent = 'Copie refusée par le navigateur'; }
-  setTimeout(() => { bouton.innerHTML = avant; }, 2200);
-};
-const libre = () => { try { return self === top; } catch { return false; } }; // dans un cadre, le navigateur bloque les téléchargements
 
 export function donnees({ etat }, demandee) {
   const toutes = tables(etat), trouver = (id) => toutes.find((t) => t.id === id), total = toutes.reduce((n, t) => n + t.lignes.length, 0);
@@ -64,7 +59,7 @@ export function donnees({ etat }, demandee) {
         const d = b.dataset;
         if (d.question) { etatVue.question = d.question; question(); } else if (d.controle) { const c = controles.find((x) => x.id === d.controle); Object.assign(etatVue, { table: c.table, controle: c.id, page: 0, entrepot: c.id === 'quai' ? 'bordeaux' : 'tous' }); table(); montrer(); } else if (d.table) { Object.assign(etatVue, { table: d.table, page: 0, controle: null }); table(); if (!b.closest('nav')) el.querySelector(`.tables nav [data-table="${d.table}"]`).focus({ preventScroll: true }); else if (petit.matches) montrer(); } else if (d.entrepot) { Object.assign(etatVue, { entrepot: d.entrepot, page: 0 }); table(); q(`[data-entrepot="${d.entrepot}"]`).focus({ preventScroll: true }); } else if (d.page) { etatVue.page += Number(d.page); table(); (q(`[data-page="${d.page}"]:not(:disabled)`) ?? q('[data-page]:not(:disabled)'))?.focus({ preventScroll: true }); } else if ('copierSql' in d) copier(b, questions.find((x) => x.id === etatVue.question).sql);
         else if ('copier' in d) copier(b, csv(trouver(etatVue.table).lignes).replaceAll(';', '\t'));
-        else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`\uFEFF${csv(trouver(etatVue.table).lignes)}`], { type: 'text/csv' })); a.download = `houblonval-${etatVue.table}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+        else telecharger(`houblonval-${etatVue.table}.csv`, trouver(etatVue.table).lignes);
       };
       question(); table();
       if (demandee && trouver(demandee)) requestAnimationFrame(() => montrer(false));

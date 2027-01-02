@@ -139,8 +139,9 @@ export const besoins = {
 };
 
 // Remplit les camions d'un trajet. Sans la règle des 24 tonnes, on remplit toutes les places ; sans le mélange, un produit après l'autre.
-export function charger(de, vers, regles) {
-  const reste = Object.entries(besoins[de][vers]);
+// besoin : les palettes par famille. Par défaut, celles du matin ; le planificateur peut les changer.
+export function charger(de, vers, regles, besoin = besoins[de][vers]) {
+  const reste = Object.entries(besoin).filter(([, q]) => q > 0);
   const camions = [];
   const maxi = (f) => (regles.poids ? Math.min(PLACES, Math.floor((TONNES * 1000) / familles[f].kilos)) : PLACES);
   if (regles.melange) {

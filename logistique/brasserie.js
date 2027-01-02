@@ -98,6 +98,16 @@ export const brasserie = {
     { n: 5, t: 'entrepôts, qui livrent les centrales d’achat' },
     { n: 30, t: 'camions chargés par jour, dans chaque entrepôt' },
   ],
+  // Ce que la démo montre, et ce qu'elle ne change pas.
+  montre: {
+    titre: 'Une équipe logistique, une fois qu’on a travaillé ensemble',
+    texte: 'Houblonval faisait ses plans dans des fichiers Excel à macros, à côté de SAP. SAP est resté. Les fichiers ont été remplacés, un métier à la fois.',
+    points: [
+      ['Ce qui n’a pas bougé', 'SAP, le logiciel des entrepôts, celui du transport. Les mêmes métiers, les mêmes colonnes, le même fichier qui part dans SAP.'],
+      ['Ce qui a été remplacé', 'Les fichiers Excel que personne n’osait toucher, et les copier-coller du matin.'],
+      ['Ce que l’équipe y a gagné', 'Du temps pour chercher d’où viennent les problèmes, et pour mener les projets qui les règlent.'],
+    ],
+  },
   brasseries, entrepots, formats, bieres, etapes,
   risques: [
     { nom: 'La rupture', image: '#####ooo', t: 'Le client commande, le stock n’est pas là.' },

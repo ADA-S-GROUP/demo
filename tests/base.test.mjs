@@ -51,7 +51,7 @@ test('l’export se relit dans un tableur français', () => {
   assert.deepEqual(t.slice(0, 3), ['a;b;c', '1,5;"deux; trois";', '2;"dit ""non""";x']);
 });
 
-const vues = new Set(['contexte', 'pilotage', 'operation', 'manuel', 'projets', 'donnees', 'enquete', 'vous', ...Object.keys(brasserie.etapes).map((e) => `flux/${e}`), ...cas.map((c) => `enquete/${c.id}`), ...tables.map((t) => `donnees/${t.id}`)]);
+const vues = new Set(['contexte', 'pilotage', 'journee', 'operation', 'manuel', 'projets', 'donnees', 'enquete', 'vous', ...Object.keys(brasserie.etapes).map((e) => `flux/${e}`), ...cas.map((c) => `enquete/${c.id}`), ...tables.map((t) => `donnees/${t.id}`)]);
 test('« Et chez vous ? » : chaque question mène quelque part, et le calcul se refait de tête', () => {
   assert.equal(new Set(v.sujets.map((s) => s.vue)).size, v.sujets.length, 'une seule question par vue');
   for (const s of v.sujets) { assert.ok(vues.has(s.vue), s.vue); assert.ok(vues.has(s.voir[1]), s.voir[1]); assert.deepEqual(s.reponses.map(([, p]) => p), [2, 1, 0], s.id); }
