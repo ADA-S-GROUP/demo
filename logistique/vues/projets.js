@@ -1,0 +1,45 @@
+// Les projets d'amélioration et leur effet mesuré : quatre semaines avant, quatre semaines après.
+import { actions, AUJOURDHUI, cas, causes, effet, phases, projets as enCours } from '../pilotage.js';
+import { LIENS } from '../../moteur/liens.js';
+import { esc, nb, txt } from '../dessin.js';
+
+const S0 = 20, S1 = 34;
+const moy = (n) => nb(n, n % 1 ? 1 : 0);
+const place = (s) => `${((s - S0) / (S1 - S0)) * 100}%`;
+
+function graphique(a) {
+  const e = effet(a), max = Math.max(...a.valeurs) * 1.15, H = 220, x = (i) => 8 + i * 48 + (i > 3 ? 24 : 0), y = (v) => H - (v / max) * H;
+  const palier = (v, i, c) => `<path class="palier ${c}" d="M${x(i) - 4},${y(v)}H${x(i + 3) + 36}"/>`;
+  return `<div class="mesure"><div class="mesure__tete"><h3>${esc(a.mesure)}</h3><p class="grand ${e.ecart < 0 ? '' : 'nul'}">${e.ecart < 0 ? `−${-e.ecart}&nbsp;%` : 'Aucun effet'}</p><p>${txt(a.suite)}</p></div>
+    <svg viewBox="0 0 424 272" role="img" aria-label="${esc(`${a.mesure}. Moyenne avant : ${nb(e.avant, 1)}. Moyenne après : ${nb(e.apres, 1)}.`)}"><path class="base" d="M0,${H}H424"/>
+      ${a.valeurs.map((v, i) => `<g tabindex="0" data-bulle="Semaine ${a.depuis - 4 + i} : ${v}"><rect class="prise" x="${x(i) - 8}" y="0" width="48" height="${H}"/><rect class="barre ${i > 3 ? 'apres' : ''}" style="--d:${i * 60}ms" x="${x(i) + 4}" y="${y(v)}" width="24" height="${Math.max(1, H - y(v))}"/></g><text x="${x(i) + 16}" y="${H + 20}">S${a.depuis - 4 + i}</text>`).join('')}
+      ${palier(e.avant, 0, '')}${palier(e.apres, 4, 'apres')}
+      <path class="depart" d="M206,0V${H + 8}"/><text class="fort" x="104" y="${H + 44}">Avant : ${moy(e.avant)}</text><text class="fort" x="316" y="${H + 44}">Après : ${moy(e.apres)}</text></svg></div>`;
+}
+
+export function projets({ etat }) {
+  const aPresenter = Object.entries(etat.pistes).map(([c, p]) => { const x = cas.find((y) => y.id === c); return { ...x.pistes.find((y) => y.id === p), cause: x.cause }; });
+  return {
+    html: `
+    <header class="tete"><h1>On règle la cause, puis on mesure</h1><p>Chaque projet part d’une cause trouvée. Le comité du vendredi choisit, suit, et garde ce qui marche.</p></header>
+    <section class="bloc bloc--carte"><h2>Les projets en cours</h2>
+      <div class="gantt"><div class="gantt__axe" aria-hidden="true">${[20, 23, 26, 29, 32].map((s) => `<span style="left:${place(s)}">${s === AUJOURDHUI ? '' : `S${s}`}</span>`).join('')}<b style="left:${place(AUJOURDHUI)}">Aujourd’hui</b></div>
+      ${aPresenter.map((p) => `<div class="gantt__ligne neuf"><p><b>${txt(p.t)}</b><small>Cause : ${esc(causes[p.cause].toLowerCase())}</small></p><div><i class="attente" style="left:${place(AUJOURDHUI)};width:calc(${place(S1)} - ${place(AUJOURDHUI)})">À présenter vendredi</i></div></div>`).join('')}
+      ${enCours.map((p, n) => `<div class="gantt__ligne"><p><b>${esc(p.nom)}</b><small>Cause : ${esc(causes[p.cause].toLowerCase())}</small></p><div>${phases.map((f, i) => `<i class="phase phase--${i}" tabindex="0" data-bulle="${esc(`${f}, de la semaine ${p.temps[i]} à la semaine ${p.temps[i + 1]}`)}" style="left:${place(p.temps[i])};width:calc(${place(p.temps[i + 1])} - ${place(p.temps[i])} - 2px);--d:${n * 120 + i * 140}ms"></i>`).join('')}</div></div>`).join('')}
+      <span class="gantt__jour" aria-hidden="true"><i style="left:${place(AUJOURDHUI)}"></i></span></div>
+      <p class="cle">${phases.map((f, i) => `<span><i class="phase--${i}"></i>${f}</span>`).join('')}</p></section>
+    <section class="bloc bloc--carte"><h2>Ce que les actions ont changé</h2><p class="chapo">Quatre semaines avant, quatre semaines après. C’est un effet estimé : autre chose a pu jouer en même temps.</p>
+      <div class="bilan"><ul role="tablist" aria-label="Les actions terminées">${actions.map((a, i) => { const e = effet(a); return `<li role="presentation"><button role="tab" aria-selected="${i === 0}" data-action="${a.id}"><b>${txt(a.nom)}</b><span>${e.ecart < 0 ? `−${-e.ecart}&nbsp;%` : 'Aucun effet'}</span></button></li>`; }).join('')}</ul><div class="bilan__vue" role="tabpanel">${graphique(actions[0])}</div></div></section>
+    <section class="fin"><h2>Et chez vous, d’où venait la dernière rupture ?</h2>
+      <ol><li><b>Mesurer</b>Mettre vos chiffres au même endroit.</li><li><b>Écrire</b>Mettre vos règles dans un manuel.</li><li><b>Automatiser</b>Faire appliquer ce manuel par l’outil.</li><li><b>Améliorer</b>Chercher les causes, lancer les bons projets.</li></ol>
+      <div><a class="btn" href="${LIENS.rdv}" target="_blank" rel="noopener">En parler ensemble</a><button class="btn btn--clair" data-aller="contexte">Revenir au début</button></div></section>`,
+    apres(el) {
+      const vue = el.querySelector('.bilan__vue');
+      for (const b of el.querySelectorAll('[data-action]')) b.onclick = () => {
+        for (const x of el.querySelectorAll('[data-action]')) x.setAttribute('aria-selected', x === b);
+        vue.innerHTML = graphique(actions.find((a) => a.id === b.dataset.action));
+        if (matchMedia('(max-width:760px)').matches) vue.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      };
+    },
+  };
+}
