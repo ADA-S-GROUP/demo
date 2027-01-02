@@ -6,7 +6,7 @@ Un dépôt, un projet Netlify, **un dossier = une démo**. Travailler dans le do
 |---|---|---|
 | `cerveau/` | `/cerveau/` | Le cerveau d'entreprise, première version |
 | `onboarding/` | `/onboarding/` | L'accueil d'un nouveau client en cabinet comptable. Copie de `portfolio-demo-onboarding-accountant`, seule démo avec un build (Vite) |
-| `logistique/` | `/logistique/` | L'outil interne d'une brasserie fictive, Houblonval : contexte, pilotage, les sept étapes du flux, l'enquête sur une rupture, le manuel, les projets. `brasserie.js`, `journee.js` et `pilotage.js` : les données et le calcul. `outil.js` et `vues/` : l'écran. Ne se sert du moteur que pour le style et quelques fonctions |
+| `logistique/` | `/logistique/` | L'outil interne d'une brasserie fictive, Houblonval : contexte, pilotage, les sept étapes du flux, l'enquête sur une rupture, le manuel, les projets. `brasserie.js`, `journee.js`, `pilotage.js`, `suivi.js` (le stock jour par jour) et `metiers.js` : les données et le calcul. `graphique.js` : le graphique commun. `outil.js` et `vues/` : l'écran. Sous chaque étape, un graphique et un tableau pour vérifier l'outil : il n'a jamais raison d'office. Ne se sert du moteur que pour le style et quelques fonctions |
 | `comptables/` | | À venir |
 
 ## Le moteur

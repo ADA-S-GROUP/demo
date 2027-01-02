@@ -1,10 +1,12 @@
 // Le manuel : les règles de l'équipe, écrites une fois, appliquées par l'outil. Les couper montre ce qu'elles épargnent.
 import { brasserie } from '../brasserie.js';
 import { bilan, MINUTES } from '../journee.js';
+import { ecarts, justesse, SEMAINES } from '../metiers.js';
+import { graphique } from '../graphique.js';
 import { regleProposee, regles } from '../pilotage.js';
 import { coche, compter, esc, heures, nb, txt } from '../dessin.js';
 
-export function manuel({ etat, redessiner }, ouverte) {
+export function manuel({ etat, aller, redessiner }, ouverte) {
   const b = bilan(etat.regles);
   const ligne = (r, n) => {
     const on = r === regleProposee ? etat.alerte : etat.regles[r.id], neuve = r === regleProposee && !etat.alerte;
@@ -20,8 +22,17 @@ export function manuel({ etat, redessiner }, ouverte) {
       <div><p class="grand"><span data-temps>${heures(b.minutes)}</span></p><p>rendues à l’équipe, à ${MINUTES} minutes le cas. Chez vous, on le mesure.</p></div>
       <div class="part"><div class="part__barre" role="img" aria-label=""><i></i></div><p data-part></p></div></section>
     <section class="bloc"><ul class="regles">${ligne(regleProposee)}${regles.map((r) => ligne(r, b.comptes[r.id])).join('')}</ul>
-      <p class="chapo">Coupez une règle : ses cas retournent à la main, ici et dans le flux.</p></section>`,
+      <p class="chapo">Coupez une règle : ses cas retournent à la main, ici et dans le flux.</p></section>
+    <section class="bloc bloc--carte verif"><h2>L’outil aussi se corrige</h2><p class="chapo">Chaque semaine, on compte ses propositions gardées telles quelles. Les autres, quelqu’un les a changées : c’est là qu’on apprend.</p>
+      <p class="constat"><b>${justesse.at(-1)}&nbsp;% gardées telles quelles</b>, contre ${justesse[0]}&nbsp;% il y a trois mois. Viser 100&nbsp;% serait une erreur : le terrain en saura toujours plus que l’outil.</p>
+      <div class="verif__graphe"></div>
+      <h3>Ce que l’équipe a vu, et ce qu’on a changé</h3>
+      <ul class="ecarts">${etat.ecarts.map((x) => `<li class="neuf"><span>S23</span><p><b>${txt(x.raison)}</b>${esc(x.quoi)}, ${esc(x.ou[0].toLowerCase() === 't' ? x.ou.toLowerCase() : x.ou)}<button class="lien" data-revoir="${x.e}|${x.p}">Revoir le graphique</button></p><em>À relire vendredi</em></li>`).join('')}${ecarts.map((x) => `<li><span>S${x.s}</span><p><b>${txt(x.vu)}</b>${txt(x.fait)}</p><em>${coche}Corrigé</em></li>`).join('')}</ul></section>`,
     apres(el) {
+      graphique(el.querySelector('.verif__graphe'), { points: SEMAINES.map((s) => ({ court: `S${s}`, long: `Semaine ${s}` })), unite: 'propositions sur 100', haut: 240, resume: 'Propositions de l’outil, par semaine.', series: [
+        { id: 'gardees', nom: 'Gardées telles quelles', type: 'barre', couleur: 'var(--vert-vif)', v: justesse },
+        { id: 'changees', nom: 'Changées par l’équipe', type: 'barre', couleur: 'var(--ambre)', v: justesse.map((n) => 100 - n) }] });
+      for (const r of el.querySelectorAll('[data-revoir]')) r.onclick = () => { const [e, p] = r.dataset.revoir.split('|'); Object.assign(etat.suivi, { e, p }); etat.descendre = true; aller('flux/allocation'); };
       let avant = b;
       const maj = () => {
         const n = bilan(etat.regles);

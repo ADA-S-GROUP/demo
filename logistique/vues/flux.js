@@ -2,6 +2,8 @@
 import { brasserie } from '../brasserie.js';
 import { allouer, charger, commandes, entrepots, familles, LIMITE_QUAI, PLACES, produits, tousLesCamions, TOUTES, transport } from '../journee.js';
 import { cas, etatDuFlux, regles, vues as images } from '../pilotage.js';
+import { metier } from './metier.js';
+import { verifier } from './verifier.js';
 import { coche, esc, fleche, immobile, nb, txt } from '../dessin.js';
 
 const ordre = ['prevision', 'matieres', 'production', 'deploiement', 'allocation', 'chargement', 'transport'];
@@ -25,7 +27,7 @@ const dessins = {
   },
   production() {
     const v = images.production;
-    return image(v, `<div class="semaine">${v.jours.map(([j, biere, plan, fait, etat], i) => `<div class="${etat ? 'bouge' : ''}" style="--d:${i * 90}ms"><small>${esc(j)}</small><b>${esc(biere)}</b><span>${fait === null ? `${plan} palettes prévues` : `${fait} sorties sur ${plan}`}</span><em>${etat ? esc(etat[0].toUpperCase() + etat.slice(1)) : fait === null ? '' : `${coche}Tenu`}</em></div>`).join('')}</div>`);
+    return image(v, `<div class="semaine">${v.jours.map(([j, biere, plan, fait, etat], i) => `<div class="${etat ? 'bouge' : ''}" style="--d:${i * 90}ms"><small>${esc(j)}</small><b>${esc(biere)}</b><span>${fait === null ? `${plan} prévues` : `${fait} sur ${plan}`}</span><em>${etat ? esc(etat[0].toUpperCase() + etat.slice(1)) : fait === null ? '' : `${coche}Tenu`}</em></div>`).join('')}</div>`);
   },
   chargement() {
     const v = images.chargement, max = 36;
@@ -81,17 +83,19 @@ function pluie(el, etat, { animer = true } = {}) {
 }
 
 // ---------- Les trois commandes à décider ----------
-function lesCas(el, etat, ouvert, refaire) {
+// graphe : ce que le choix change se voit tout de suite dans le graphique, plus bas.
+function lesCas(el, etat, ouvert, refaire, graphe) {
   const c = cas.find((x) => x.id === ouvert), d = etat.decisions[c.id];
   el.innerHTML = `<h2>Trois commandes, trois solutions à choisir</h2>
     <div class="choix" role="group" aria-label="La commande">${cas.map((x) => `<button data-voir="${x.id}" aria-pressed="${x === c}">${x.id in etat.decisions ? coche : ''}${esc(x.client)}</button>`).join('')}</div>
-    <div class="cas__boite"><div class="cas__quoi"><p class="grand">−${c.manque}</p><p><b>${esc(c.client)}</b> attend ${txt(`${c.demande} palettes`)} (${esc(c.produit)}), ${txt(c.pour)}. ${esc(c.entrepot)} en a ${c.dispo || 'zéro'}.</p></div>
+    <div class="cas__boite"><div class="cas__quoi"><p class="grand">−${c.manque}</p><div><p><b>${esc(c.client)}</b> attend ${txt(`${c.demande} palettes`)} (${esc(c.produit)}), ${txt(c.pour)}. ${esc(c.entrepot)} en a ${c.dispo || 'zéro'}.</p><button class="lien" data-graphe>Vérifier sur le graphique</button></div></div>
     <div class="options" role="group" aria-label="Les solutions">${c.options.map((o, i) => `<button data-option="${i}" aria-pressed="${d === i}" class="${d !== undefined && d !== i ? 'ecartee' : ''}">${i === 0 ? '<small class="conseil">L’outil conseille</small>' : ''}<b>${txt(o.t)}</b><span>${txt(o.d)}</span><span class="options__bas"><strong>${txt(o.quand)}</strong>${txt(o.prix)}</span></button>`).join('')}</div>
     ${d === undefined ? '' : `<div class="reponse-cas"><div><h3>${coche}Décidé. Le reste est prêt.</h3><p>${d === 0 ? `Message pour ${esc(c.client)}, à relire avant envoi :` : 'L’outil prépare le message au client avec cette solution. Vous le relisez avant l’envoi.'}</p>${d === 0 ? `<blockquote>${txt(c.message)}</blockquote>` : ''}</div>
       <div><h3>Et pourquoi c’est arrivé ?</h3><p>D’habitude, on s’arrête ici : la rupture suivante attend déjà.</p><button class="btn" data-aller="enquete/${c.id}">Chercher la cause</button></div></div>`}</div>`;
-  for (const b of el.querySelectorAll('[data-voir]')) b.onclick = () => lesCas(el, etat, b.dataset.voir, refaire);
+  for (const b of el.querySelectorAll('[data-voir]')) b.onclick = () => { lesCas(el, etat, b.dataset.voir, refaire, graphe); graphe.suivre(b.dataset.voir); };
+  el.querySelector('[data-graphe]').onclick = () => { graphe.suivre(c.id); document.querySelector('#verifier').scrollIntoView({ behavior: immobile() ? 'auto' : 'smooth' }); };
   for (const b of el.querySelectorAll('[data-option]')) b.onclick = () => {
-    etat.decisions[c.id] = Number(b.dataset.option); lesCas(el, etat, c.id, refaire); refaire();
+    etat.decisions[c.id] = Number(b.dataset.option); lesCas(el, etat, c.id, refaire, graphe); refaire(); graphe.suivre(c.id);
     el.querySelector('.reponse-cas').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
 }
@@ -115,7 +119,8 @@ function convoi(el, etat, trajet) {
   for (const b of el.querySelectorAll('[data-bascule]')) { b.setAttribute('aria-checked', etat.regles[b.dataset.bascule]); b.classList.toggle('on', etat.regles[b.dataset.bascule]); }
 }
 
-export function flux({ etat }, demandee) {
+export function flux(ctx, demandee) {
+  const { etat } = ctx;
   const id = ordre.includes(demandee) ? demandee : 'allocation', e = brasserie.etapes[id];
   const siennes = regles.filter((r) => r.etape === id), ouvert = cas.find((c) => !(c.id in etat.decisions)) ?? cas[0];
   return {
@@ -124,14 +129,20 @@ export function flux({ etat }, demandee) {
     <nav class="etapes" aria-label="Les étapes du flux">${ordre.map((x) => `<button data-aller="flux/${x}" ${x === id ? 'aria-current="step"' : ''}><span>${esc(brasserie.etapes[x].nom)}</span>${etatDuFlux[x].alerte ? '<i title="À regarder"></i>' : ''}</button>`).join('')}</nav>
     <header class="tete"><h1>${txt(e.question)}</h1><p>${esc(e.metier)}. ${txt(e.fait)}</p></header>
     ${dessins[id]()}
-    <section class="bloc partage"><div><h3>L’outil</h3><p>${txt(e.outil)}</p>${siennes.length ? `<p class="partage__regles">${siennes.map((r) => `<button class="lien" data-aller="manuel/${r.id}">${txt(r.nom)}</button>`).join('')}</p>` : ''}</div><div><h3>Vous</h3><p>${txt(e.vous)}</p></div></section>`,
+    <section class="bloc partage"><div><h3>L’outil</h3><p>${txt(e.outil)}</p>${siennes.length ? `<p class="partage__regles">${siennes.map((r) => `<button class="lien" data-aller="manuel/${r.id}">${txt(r.nom)}</button>`).join('')}</p>` : ''}</div><div><h3>Vous</h3><p>${txt(e.vous)}</p></div></section>
+    <section class="bloc bloc--carte verif" id="verifier"></section>`,
     apres(el) {
       el.querySelector('.etapes [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
-      if (id === 'allocation') {
+      const bas = el.querySelector('#verifier');
+      if (id !== 'allocation') metier(bas, id, ctx);
+      else {
         pluie(el, etat);
-        lesCas(el.querySelector('#cas'), etat, ouvert.id, () => pluie(el, etat, { animer: false }));
+        const graphe = verifier(bas, etat, ouvert.id), refaire = () => pluie(el, etat, { animer: false });
+        lesCas(el.querySelector('#cas'), etat, ouvert.id, refaire, graphe);
+        // On arrive du tableau des jours de stock : droit au graphique.
+        if (etat.descendre) { etat.descendre = false; requestAnimationFrame(() => bas.scrollIntoView()); }
         el.querySelector('[data-rejouer]').onclick = () => pluie(el, etat);
-        el.querySelector('.pluie').onclick = (ev) => { const j = ev.target.closest('[data-cas]'); if (j) { lesCas(el.querySelector('#cas'), etat, j.dataset.cas, () => pluie(el, etat, { animer: false })); el.querySelector('#cas').scrollIntoView({ behavior: 'smooth' }); } };
+        el.querySelector('.pluie').onclick = (ev) => { const j = ev.target.closest('[data-cas]'); if (j) { lesCas(el.querySelector('#cas'), etat, j.dataset.cas, refaire, graphe); graphe.suivre(j.dataset.cas); el.querySelector('#cas').scrollIntoView({ behavior: 'smooth' }); } };
         let largeur = el.clientWidth;
         new ResizeObserver(() => { if (el.querySelector('.pluie') && el.clientWidth !== largeur) { largeur = el.clientWidth; pluie(el, etat, { animer: false }); } }).observe(el.querySelector('.pluie').parentElement);
       }

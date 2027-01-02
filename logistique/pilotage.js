@@ -52,7 +52,7 @@ export const cas = [
       { etape: 'allocation', outil: 'gestion', t: 'Girouette attend 12 palettes de présentoirs football. Lyon en a 3.' },
       { etape: 'deploiement', outil: 'excel', t: 'C’était prévu : 24 palettes devaient partir de Strasbourg vers Lyon vendredi.' },
       { etape: 'transport', outil: 'transport', t: 'Le camion est parti avec une autre bière. Motif saisi : « stock indisponible ».' },
-      { etape: 'production', outil: 'atelier', t: 'Jeudi, la ligne canettes de Strasbourg a sorti 40 palettes, pour 90 prévues.' },
+      { etape: 'production', outil: 'atelier', t: 'Jeudi, la ligne canettes de Strasbourg a sorti 400 palettes, pour 900 prévues.' },
       { etape: 'matieres', outil: 'fournisseur', t: 'La moitié des canettes « football » n’est pas arrivée. Le fournisseur avait prévenu le mercredi 2 juin.' },
     ],
     note: 'Production en retard', cause: 0, ou: 'L’information existait depuis six jours, dans une boîte mail.',
@@ -66,11 +66,11 @@ export const cas = [
   {
     id: 'tirelire', client: 'Marchés Tirelire', entrepot: 'Paris', produit: 'zéro, pack de 12', demande: 20, dispo: 14, manque: 6, pour: 'ce soir, 18 h',
     options: [
-      { t: 'Livrer 14 ce soir, 6 jeudi', d: 'Un camion de Strasbourg arrive demain soir. Tirelire accepte d’être livré en deux fois.', quand: 'Complète jeudi matin', prix: 'Aucun camion en plus' },
+      { t: 'Livrer 14 ce soir, 6 demain', d: 'Un camion de Strasbourg arrive cette nuit. Tirelire accepte d’être livré en deux fois.', quand: 'Complète demain matin', prix: 'Aucun camion en plus' },
       { t: 'Les prendre à Bruxelles', d: 'Bruxelles en a 9 de trop, mais aucun camion ne fait ce trajet aujourd’hui.', quand: 'Complète demain', prix: 'Un camion au prix du jour, pour 6 palettes' },
       { t: 'Compléter en packs de 6', d: 'Paris en a 24. Ce n’est pas le même code-barres.', quand: 'Livrée ce soir', prix: 'Le client doit refaire sa commande' },
     ],
-    message: 'Bonjour, 14 de vos 20 palettes arrivent ce soir à 18 h. Les 6 autres arrivent jeudi matin, sans frais pour vous.',
+    message: 'Bonjour, 14 de vos 20 palettes arrivent ce soir à 18 h. Les 6 autres arrivent demain matin, sans frais pour vous.',
     pas: [
       { etape: 'allocation', outil: 'gestion', t: 'Tirelire commande 20 palettes, deux fois plus que d’habitude. Paris en a 14.' },
       { etape: 'deploiement', outil: 'excel', t: 'Le stock envoyé à Paris suivait la prévision : 14 palettes pour ce client.' },
@@ -156,8 +156,8 @@ export const vues = {
     stocks: [['Malt', 18], ['Houblon', 41], ['Levure', 9], ['Canettes blonde', 8], ['Canettes football', 2], ['Cartons', 12], ['Caisses vides rendues', 7]],
   },
   production: {
-    titre: 'La semaine de la ligne canettes, à Strasbourg', lecture: 'Le football passe de mercredi à vendredi : les canettes arrivent jeudi.',
-    jours: [['Lun 7', 'Blonde', 90, 88], ['Mar 8', 'Zéro', 90, null], ['Mer 9', 'Ambrée', 90, null, 'avancée'], ['Jeu 10', 'Blonde', 90, null], ['Ven 11', 'Édition football', 90, null, 'décalée']],
+    titre: 'La semaine de la ligne canettes, à Strasbourg, en palettes', lecture: 'Le football passe de mercredi à vendredi : les canettes arrivent jeudi.',
+    jours: [['Lun 7', 'Blonde', 900, 880], ['Mar 8', 'Zéro', 900, null], ['Mer 9', 'Ambrée', 900, null, 'avancée'], ['Jeu 10', 'Blonde', 900, null], ['Ven 11', 'Édition football', 900, null, 'décalée']],
   },
   chargement: { titre: 'Camions à charger aujourd’hui, pour 30 possibles', lecture: 'À Bordeaux, 3 camions passent à demain. Les clients sont prévenus.' },
   transport: { titre: '150 camions vers les clients aujourd’hui', lecture: '12 transporteurs ont refusé. 9 trajets ont trouvé un autre contrat, 3 sont payés au prix du jour.' },

@@ -2,7 +2,7 @@
 // Tout est inventé et calculé ici, toujours pareil à chaque ouverture. Aucun code d'affichage.
 
 // Un tirage au hasard qui redonne toujours la même suite : la démo ne change pas d'un rendez-vous à l'autre.
-function tirage(graine) {
+export function tirage(graine) {
   let a = graine;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -46,7 +46,7 @@ const deuxDates = { paris: ['zero12'], bruxelles: ['zerocaisse'], lyon: ['ambree
 const arrivages = { lyon: ['triple6'], amsterdam: ['brunecaisse'] };
 
 // Les trois commandes que les règles ne savent pas régler. Le détail est dans pilotage.js.
-const speciales = [
+export const speciales = [
   { cas: 'girouette', client: 0, entrepot: 'lyon', produit: 'footppd', palettes: 12, dispo: 3 },
   { cas: 'tirelire', client: 1, entrepot: 'paris', produit: 'zero12', palettes: 20, dispo: 14 },
   { cas: 'pamplune', client: 3, entrepot: 'bordeaux', produit: 'triplefut', palettes: 8, dispo: 0 },
@@ -69,11 +69,16 @@ export const commandes = entrepots.flatMap((e) => {
   });
 });
 
-const demande = (e, p, sauf = []) => commandes.filter((c) => c.entrepot === e && !sauf.includes(c.cas))
+export const demande = (e, p, sauf = []) => commandes.filter((c) => c.entrepot === e && !sauf.includes(c.cas))
   .reduce((n, c) => n + c.lignes.filter((l) => l.produit === p).reduce((m, l) => m + l.palettes, 0), 0);
 
-// Le stock du matin : de quoi servir la demande, sauf là où l'histoire dit le contraire.
-function stockDuMatin() {
+// Combien de jours de ventes un entrepôt a devant lui. Trois cas voulus : un trop-plein après une promotion annulée, un fond de stock, et une référence trop basse.
+const jours = { 'amsterdam|blondecaisse': 11.5, 'bordeaux|brune6': 10.2, 'paris|ambree6': 2.4 };
+const graine = (t) => [...t].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, 7);
+const couverture = (cle) => jours[cle] ?? 4.2 + tirage(graine(cle))() * 3.6;
+
+// Le stock du matin : plusieurs jours de ventes, sauf là où l'histoire dit le contraire.
+export function stockDuMatin() {
   const stock = {};
   for (const e of entrepots) {
     stock[e.id] = {};
@@ -81,10 +86,10 @@ function stockDuMatin() {
       const s = speciales.find((x) => x.entrepot === e.id && x.produit === p);
       const d = demande(e.id, p, s ? [s.cas] : []);
       const attendu = arrivages[e.id]?.includes(p) ? Math.round(d * 0.3) : 0;
-      stock[e.id][p] = s ? d + s.dispo : d ? d - attendu + (attendu ? 0 : 6) : 0;
+      stock[e.id][p] = s ? d + s.dispo : attendu ? d - attendu : Math.round(d * couverture(`${e.id}|${p}`));
     }
     // L'édition football part sous le code-barres de la blonde : elle couvre la moitié de la demande.
-    if (!e.consigne) { stock[e.id].foot12 = Math.round(stock[e.id].blonde12 / 2); }
+    if (!e.consigne) stock[e.id].foot12 = Math.round((demande(e.id, 'blonde12') + 6) / 2);
   }
   return stock;
 }

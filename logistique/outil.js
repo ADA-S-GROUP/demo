@@ -20,7 +20,7 @@ const menu = [
 ];
 
 export function monter(hote) {
-  const etat = { regles: { ...TOUTES }, decisions: {}, pistes: {}, alerte: false };
+  const etat = { regles: { ...TOUTES }, decisions: {}, pistes: {}, alerte: false, suivi: null, ecarts: [] };
   hote.innerHTML = `<div class="app">
     <aside class="rail">
       <div class="rail__marque">${brasserie.logo}<b>${esc(brasserie.nom)}</b></div>
