@@ -6,7 +6,7 @@ Un dépôt, un projet Netlify, **un dossier = une démo**. Travailler dans le do
 |---|---|---|
 | `cerveau/` | `/cerveau/` | Le cerveau d'entreprise, première version |
 | `onboarding/` | `/onboarding/` | L'accueil d'un nouveau client en cabinet comptable. Copie de `portfolio-demo-onboarding-accountant`, seule démo avec un build (Vite) |
-| `logistique/` | `/logistique/` | Le pilotage des stocks. Vue « Ruptures du jour » faite, « Plan d'appro » et « Transferts entre dépôts » à venir. `scenario.js` calcule, `ecran.js` affiche |
+| `logistique/` | `/logistique/` | Le pilotage des stocks d'une brasserie fictive, Houblonval. Page « contexte » faite (`brasserie.js` les données, `contexte.js` l'affichage), vues par métier à venir. `ruptures.html` et `scenario.js` : premier essai avec un négoce de peinture, gardé comme base de calcul, relié à rien |
 | `comptables/` | | À venir |
 
 ## Le moteur

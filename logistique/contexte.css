@@ -1,0 +1,111 @@
+/* La page de contexte de la démo logistique. Complète moteur/style.css et logistique/style.css. */
+.contexte .outil{padding-bottom:48px}
+.contexte section{padding:32px 0;border-bottom:1px solid var(--acier2)}
+.contexte h1{font-size:clamp(32px,5cqi,56px);max-width:16ch;margin-bottom:16px}
+.contexte h2{font-size:28px}
+.chapo{margin-top:8px;max-width:62ch;color:var(--acier7)}
+.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Où */
+.ou{display:grid;gap:24px}
+.sites{display:grid;gap:24px;margin-top:32px}
+.sites h2{display:flex;align-items:center;gap:8px;font-size:20px;margin-bottom:8px}
+.sites h2 i{width:12px;height:12px;border:2px solid var(--encre);border-radius:50%;background:var(--blanc)}
+.sites h2 .carre{border-radius:0;background:var(--encre)}
+.sites ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--acier2);font-size:14px}
+.sites li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--acier2)}
+.sites b{font-weight:600}.sites span{color:var(--acier7)}
+.carte-pays{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.carte-pays .terre{fill:var(--blanc);stroke:var(--acier2)}
+.carte-pays .trajet{stroke:var(--acier4);stroke-width:.6;stroke-dasharray:2 3}
+.carte-pays circle{fill:var(--blanc);stroke:var(--encre);stroke-width:2}
+.carte-pays rect{fill:var(--encre)}
+.carte-pays text{font:600 13px var(--corps);fill:var(--encre);paint-order:stroke;stroke:var(--blanc);stroke-width:4px;stroke-linejoin:round}
+
+/* Quoi */
+.quoi{display:grid;gap:32px}
+.quoi table{width:100%;margin-top:16px;border-collapse:collapse;background:var(--blanc);border:1px solid var(--acier2);font-size:14px;table-layout:fixed}
+.quoi th,.quoi td{padding:8px 4px;border-bottom:1px solid var(--acier2);text-align:center;font-weight:400;line-height:1.3}
+.quoi thead th{color:var(--acier7);vertical-align:bottom;font-size:13px}
+.quoi tr>:first-child{width:30%;padding-left:12px;text-align:left}
+.quoi tbody th{font-weight:600}
+.quoi td i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--encre)}
+.quoi .limitee td i{background:var(--blanc);border:2px solid var(--encre)}
+.risques>div{margin-top:16px;padding-top:16px;border-top:1px solid var(--encre)}
+.risques h3{font-size:20px;margin-bottom:8px}
+.risques p{color:var(--acier7);max-width:44ch}
+
+/* Comment */
+.comment__tete{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.flux{display:block;width:100%;height:auto;overflow:visible}
+.flux.large{display:none}
+.flux.haut{max-width:400px;margin:0 auto}
+.flux text{font:400 13px var(--corps);fill:var(--acier7);text-anchor:middle}
+.flux .note{font-size:14px}
+.flux.haut .note{font-size:13px}
+.flux .fil{fill:none;stroke:var(--encre);stroke-width:2}
+.flux .retour{stroke:var(--acier4);stroke-dasharray:6 6}
+.flux marker path{fill:var(--encre)}
+.boite rect{fill:var(--blanc);stroke:var(--acier4)}
+.boite .nom{font-weight:600;font-size:16px;fill:var(--encre)}
+.boite[data-etape]{cursor:pointer}
+.boite[data-etape]:hover rect:not(.prise){stroke:var(--encre)}
+.boite:focus-visible{outline:none}
+.boite:focus-visible rect,.boite.ici rect{stroke:var(--encre);stroke-width:3}
+.boite.allocation rect{fill:var(--encre);stroke:var(--encre)}
+.boite.allocation text{fill:var(--acier2)}.boite.allocation .nom{fill:var(--blanc)}
+.boite.client rect{fill:var(--papier);stroke-dasharray:4 4}
+.transport .prise{fill:transparent!important;stroke:none!important}
+.transport .nom{font-size:14px}
+.transport .point{fill:var(--blanc);stroke:var(--encre);stroke-width:2}
+.transport.ici .point{fill:var(--encre)}
+.boite .bande,.boite .numero{visibility:hidden}
+.boite.lue .bande,.boite.lue .numero{visibility:visible}
+.boite .bande{stroke:var(--teinte);stroke-width:6}
+.boite.lue rect{stroke:var(--encre);stroke-width:2}
+.transport.lue .point{fill:var(--teinte)}
+.boite .numero circle{fill:var(--encre);stroke:var(--papier);stroke-width:2}
+.boite .numero text{fill:var(--blanc)!important;font-weight:600}
+
+.fiche{display:grid;gap:16px;margin-top:24px;padding:16px;background:var(--blanc);border:1px solid var(--acier2)}
+.fiche h3{font-size:20px;margin:8px 0}
+.fiche p{color:var(--acier7);font-size:14px}
+.fiche div>.mono+p{margin-top:8px;color:var(--encre);font-size:16px}
+.fiche small{font-size:13px}
+dialog .fiche{margin:0;border:0;padding:24px 16px}
+.comment>.fiche{display:none}
+
+.trace{margin-top:24px;scroll-margin:16px}
+.trace__tete{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}
+.trace h3{font-size:20px}
+.trace ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:pas;border-top:1px solid var(--acier2)}
+.trace li{counter-increment:pas;display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 8px;padding:12px 16px;background:var(--blanc);border:1px solid var(--acier2);border-top:0;box-shadow:inset 4px 0 0 var(--teinte);animation:vient .3s}
+.trace li::before{content:counter(pas);grid-row:1/4;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--encre);color:var(--blanc);font:600 13px/1 var(--corps)}
+.ou-ecrit{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--acier7)}
+.ou-ecrit i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--teinte)}
+.trace__fin{margin:32px 0 24px;font:700 28px/1.1 var(--titre);letter-spacing:-.03em;text-wrap:balance}
+.trace .face>div{padding-top:16px;border-top:1px solid var(--encre)}
+.trace .face h3{margin-bottom:8px}
+.trace .face p{color:var(--acier7)}
+.trace__question{margin-top:32px;padding:24px 16px;background:var(--encre);color:var(--blanc);font:700 20px/1.2 var(--titre);letter-spacing:-.02em;text-wrap:balance}
+
+@container (min-width:720px){
+  .sites{grid-template-columns:1.2fr 1fr}
+  .comment>.fiche{display:grid;grid-template-columns:1fr 1.3fr 1.1fr;gap:24px;padding:16px 24px}
+  .comment>.fiche[hidden]{display:none}
+  .trace li{grid-template-columns:32px 112px minmax(0,1fr) 248px;align-items:center}
+  .trace li::before{grid-row:auto}
+}
+@container (min-width:960px){
+  .ou{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:48px;align-items:center}
+  .quoi{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:48px}
+  .flux.large{display:block}.flux.haut{display:none}
+}
+@media(max-width:760px){
+  .contexte .outil{padding-bottom:0}
+  .contexte section{padding:24px 16px}
+  .contexte h2{font-size:24px}
+  .sites h2{font-size:20px!important}
+  .comment__tete .btn{width:100%}
+  .quoi table{font-size:13px}.quoi thead th{font-size:13px;hyphens:auto}
+}

@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <title>Pilotage des stocks, la démonstration | ADA’s Group</title>
-<meta name="description" content="Les ruptures du jour dans trois dépôts : la cause, le client touché, la proposition. Démonstration, données fictives.">
+<meta name="description" content="Une brasserie fictive, de la prévision à la livraison, et une rupture que l’on remonte jusqu’à sa cause. Démonstration, données fictives.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="/moteur/style.css">
 <link rel="stylesheet" href="/logistique/style.css">
+<link rel="stylesheet" href="/logistique/contexte.css">
 </head>
 <body>
 <div id="demo"></div>
 <noscript>Cette démonstration a besoin de JavaScript.</noscript>
 <script type="module">
-import { monter } from '/logistique/ecran.js';
-import { scenario } from '/logistique/scenario.js';
-monter(document.getElementById('demo'), scenario);
+import { monter } from '/logistique/contexte.js';
+import { brasserie } from '/logistique/brasserie.js';
+monter(document.getElementById('demo'), brasserie);
 </script>
 </body>
 </html>
