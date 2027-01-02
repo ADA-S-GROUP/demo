@@ -81,12 +81,13 @@ test('les jours de stock : trop bas, trop haut, et le reste dans la fourchette',
 });
 
 test('chaque métier : ses chiffres sont ceux du reste de l’outil', () => {
-  assert.deepEqual(m.matieres.map((x) => [x.nom, x.tient]), p.vues.matieres.stocks);
+  // Les canettes football se suivent dans l'opération, pas dans les courbes de tous les jours.
+  assert.deepEqual(m.matieres.map((x) => [x.nom, x.tient]), p.vues.matieres.stocks.filter(([nom]) => nom !== 'Canettes football'));
+  assert.ok(!JSON.stringify([m.matieres, m.lignes, m.toutes ?? []]).toLowerCase().includes('football'));
   for (const x of m.matieres) {
     assert.equal(x.jours.find((d) => d.i === 0).stock, x.tient * x.conso, x.nom);
     for (let k = 0; k + 1 < x.jours.length; k++) assert.equal(x.jours[k + 1].stock, x.jours[k].stock + x.jours[k].venue - x.jours[k].conso, `${x.nom} ${x.jours[k].i}`);
   }
-  assert.deepEqual(m.matieres.filter((x) => x.retard > 0).map((x) => x.nom), ['Canettes football']);
   const [, , plan, sorti] = p.vues.production.jours[0], l = m.lignes[0].jours;
   assert.deepEqual([l.find((d) => d.i === -1).plan, l.find((d) => d.i === -1).sorti], [plan, sorti]);
   assert.equal(l.find((d) => d.i === -5).sorti, 400);

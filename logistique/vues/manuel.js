@@ -4,6 +4,7 @@ import { bilan, MINUTES } from '../journee.js';
 import { ecarts, justesse, SEMAINES } from '../metiers.js';
 import { graphique } from '../graphique.js';
 import { regleProposee, regles } from '../pilotage.js';
+import { temps } from '../operation.js';
 import { coche, compter, esc, heures, nb, txt } from '../dessin.js';
 
 export function manuel({ etat, aller, redessiner }, ouverte) {
@@ -23,6 +24,7 @@ export function manuel({ etat, aller, redessiner }, ouverte) {
       <div class="part"><div class="part__barre" role="img" aria-label=""><i></i></div><p data-part></p></div></section>
     <section class="bloc"><ul class="regles">${ligne(regleProposee)}${regles.map((r) => ligne(r, b.comptes[r.id])).join('')}</ul>
       <p class="chapo">Coupez une règle : ses cas retournent à la main, ici et dans le flux.</p></section>
+    <section class="bloc bloc--carte procedure"><div><h2>Une opération a aussi sa procédure</h2><p class="chapo">Lancer une édition limitée, puis l’arrêter : ça n’arrive pas chaque jour, alors on oublie. Autant l’écrire.</p><button class="btn btn--clair" data-aller="operation">Voir l’opération football</button></div><ol>${temps.map(([t]) => `<li>${esc(t)}</li>`).join('')}</ol></section>
     <section class="bloc bloc--carte verif"><h2>L’outil aussi se corrige</h2><p class="chapo">Chaque semaine, on compte ses propositions gardées telles quelles. Les autres, quelqu’un les a changées : c’est là qu’on apprend.</p>
       <p class="constat"><b>${justesse.at(-1)}&nbsp;% gardées telles quelles</b>, contre ${justesse[0]}&nbsp;% il y a trois mois. Viser 100&nbsp;% serait une erreur : le terrain en saura toujours plus que l’outil.</p>
       <div class="verif__graphe"></div>

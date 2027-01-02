@@ -41,9 +41,9 @@ const evenements = {
 };
 // Le temps qu'il faut à chaque métier pour réagir, en jours. Une hypothèse, à mesurer chez chacun.
 export const delais = [['matieres', 21], ['production', 10], ['deploiement', 3], ['transport', 2]];
-const FINALE = 28; // après cette semaine, l'édition football ne se vend plus
+export const FINALE = 28; // après cette semaine, l'édition football ne se vend plus
 const hache = (t) => tirage([...t].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) | 0, 11))();
-const saison = (s) => 0.84 + 0.2 * Math.exp(-(((s - 27) / 7) ** 2));
+export const saison = (s) => 0.84 + 0.2 * Math.exp(-(((s - 27) / 7) ** 2));
 const vivante = (p, s) => p !== 'footppd' || (s >= 17 && s <= FINALE);
 
 function parJour(e, p) {
@@ -152,6 +152,8 @@ function calculer(e, p, decisions) {
     let arrive = tot;
     if (attendus[cle] && i < 9) arrive = attendus[cle][i] ?? 0;
     else if (livre(i) && vivante(p, semaine(i + 3)) && !tot) arrive = Math.max(0, Math.round(grosse ? prevu + (niveau - vu) / (fige ? 14 : 5) : niveau + hebdo - (vu - prevu)));
+    // L'édition football est une opération : on ne livre que ce qui se vendra d'ici la finale.
+    if (p === 'footppd' && arrive) arrive = Math.min(arrive, Math.max(0, Math.round(j.filter((d) => d.i >= i && semaine(d.i) <= FINALE).reduce((t, d) => t + d.prevision, 0)) - vu));
     for (const a of agit) if (a.avance) { if (i === a.avance[0]) arrive = 0; if (i === a.avance[1]) arrive = attendus[cle][a.avance[0]]; }
     x.production = arrive;
     const utile = stock + tot + x.transfert; // un transfert roule la nuit et arrive avant le départ
@@ -202,6 +204,6 @@ export function constat(e, p, decisions = {}) {
   const manque = futur.find((d) => d.manque > 0), bas = futur.find((d) => ouvre(d.i) && d.stock < x.securite);
   // Remonté pour de bon : ce jour-là et les deux suivants.
   const ouvres = futur.filter((d) => ouvre(d.i)), remonte = bas && ouvres.find((d, k) => d.i > bas.i && ouvres.slice(k, k + 3).every((q) => q.stock >= x.securite));
-  return { stock: futur[0].stock, securite: x.securite, maxi: x.maxi, manque, bas, remonte, reste: p === 'footppd' ? futur.find((d) => d.i === lundi(FINALE + 1)).stock : 0 };
+  return { stock: futur[0].stock, securite: x.securite, maxi: x.maxi, manque, bas, remonte };
 }
 export { produits };

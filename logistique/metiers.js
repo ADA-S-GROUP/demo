@@ -10,10 +10,10 @@ export const SEMAINES = Array.from({ length: 12 }, (_, i) => 11 + i);
 
 // ---------- La prévision : ce qu'on avait dit, ce qu'on a vendu, en milliers d'hectolitres ----------
 const gamme = [
-  ['blonde', 'Blonde', 62, 0.01], ['brune', 'Brune', 11, 0.08], ['ambree', 'Ambrée', 17, 0.02], ['triple', 'Triple', 13, 0.11], ['zero', 'Zéro', 21, -0.13], ['football', 'Édition football', 12, -0.19],
+  ['blonde', 'Blonde', 62, 0.01], ['brune', 'Brune', 11, 0.08], ['ambree', 'Ambrée', 17, 0.02], ['triple', 'Triple', 13, 0.11], ['zero', 'Zéro', 21, -0.13],
 ];
 export const ventes = gamme.map(([id, nom, base, biais]) => {
-  const vendu = SEMAINES.map((s) => (id === 'football' && s < 17 ? 0 : Math.round(base * (0.88 + (s - 11) * 0.01 + (hache(`${id}${s}`) - 0.5) * 0.08) * 10) / 10));
+  const vendu = SEMAINES.map((s) => Math.round(base * (0.88 + (s - 11) * 0.01 + (hache(`${id}${s}`) - 0.5) * 0.08) * 10) / 10);
   // Plus la prévision est faite tôt, plus elle se trompe, et toujours dans le même sens.
   const vu = (part, avance) => vendu.map((v, k) => Math.round(v * (1 + biais * part + (hache(`${id}${avance}${k}`) - 0.5) * 0.1 * part) * 10) / 10);
   return { id, nom, vendu, prevu: { 1: vu(0.35, 1), 4: vu(1, 4) } };
@@ -30,16 +30,16 @@ const livraisons = {
   Houblon: { unite: 'kilos', conso: 2900, arrivees: { 13: 20 }, promise: 13 },
   Levure: { unite: 'hectolitres', conso: 60, arrivees: { 1: 3, 6: 3, 9: 3, 14: 3, 17: 3, 22: 3, 27: 3 }, promise: 1 },
   'Canettes blonde': { unite: 'milliers', conso: 1800, arrivees: { 0: 2, 2: 2, 6: 2, 8: 2, 10: 2, 14: 2, 16: 2, 20: 2, 22: 2, 24: 2 }, promise: 0 },
-  'Canettes football': { unite: 'milliers', conso: 600, arrivees: { 2: 5, 13: 5 }, promise: -5, jours: [3, 9, 10, 16, 17, 23, 24] },
   Cartons: { unite: 'milliers', conso: 400, arrivees: { 6: 5, 13: 5, 20: 5, 27: 5 }, promise: 6 },
   'Caisses vides rendues': { unite: 'milliers', conso: 40, arrivees: { 1: 2, 3: 2, 7: 2, 9: 2, 13: 2, 15: 2, 17: 2, 21: 2, 23: 2 }, promise: 1 },
 };
-export const matieres = vues.matieres.stocks.map(([nom, tient]) => {
+// Les canettes de l'édition football n'ont pas de prochaine commande : c'est une opération, avec une fin. Voir operation.js.
+export const matieres = vues.matieres.stocks.filter(([nom]) => livraisons[nom]).map(([nom, tient]) => {
   const m = livraisons[nom], prochaine = Number(Object.keys(m.arrivees)[0]), lot = m.arrivees[prochaine] * m.conso, jours = [];
-  const use = (i) => (ouvre(i) && (!m.jours || i < 0 ? !m.jours || i === -5 || i === -12 : m.jours.includes(i)) ? m.conso : 0);
+  const use = (i) => (ouvre(i) ? m.conso : 0);
   let stock = tient * m.conso;
   for (let i = -1; i >= -14; i--) { // on remonte : une livraison passée fait baisser le stock d'avant
-    const conso = use(i), venue = !m.jours && ouvre(i) && stock + conso > (tient + (prochaine < 3 ? 1.5 : 4)) * m.conso ? Math.min(lot, stock + conso - 5 * m.conso) : m.jours && i === -13 ? 2 * m.conso : 0;
+    const conso = use(i), venue = ouvre(i) && stock + conso > (tient + (prochaine < 3 ? 1.5 : 4)) * m.conso ? Math.min(lot, stock + conso - 5 * m.conso) : 0;
     stock = stock + conso - venue;
     jours.unshift({ i, stock, conso, venue });
   }

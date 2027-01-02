@@ -6,8 +6,19 @@ Un dépôt, un projet Netlify, **un dossier = une démo**. Travailler dans le do
 |---|---|---|
 | `cerveau/` | `/cerveau/` | Le cerveau d'entreprise, première version |
 | `onboarding/` | `/onboarding/` | L'accueil d'un nouveau client en cabinet comptable. Copie de `portfolio-demo-onboarding-accountant`, seule démo avec un build (Vite) |
-| `logistique/` | `/logistique/` | L'outil interne d'une brasserie fictive, Houblonval : contexte, pilotage, les sept étapes du flux, l'enquête sur une rupture, le manuel, les projets. `brasserie.js`, `journee.js`, `pilotage.js`, `suivi.js` (le stock jour par jour) et `metiers.js` : les données et le calcul. `graphique.js` : le graphique commun. `outil.js` et `vues/` : l'écran. Sous chaque étape, un graphique et un tableau pour vérifier l'outil : il n'a jamais raison d'office. Ne se sert du moteur que pour le style et quelques fonctions |
+| `logistique/` | `/logistique/` | L'outil interne d'une brasserie fictive, Houblonval : contexte, pilotage, les sept étapes du flux, l'enquête sur une rupture, le manuel, les projets, l'opération football, la base de données, et « Et chez vous ? » |
 | `comptables/` | | À venir |
+
+## La logistique
+
+`logistique/` ne se sert du moteur que pour le style et quelques fonctions. Les données et le calcul d'un côté, l'écran (`outil.js`, `vues/`) de l'autre.
+
+- `brasserie.js`, `journee.js`, `pilotage.js`, `suivi.js` (le stock jour par jour), `metiers.js` : la brasserie et sa journée. `graphique.js` : le graphique commun.
+- `operation.js` : l'édition football. C'est une opération, avec un début et une fin, jamais un flux : elle n'entre pas dans les graphiques de tous les jours. Palettes et emballages finissent ensemble.
+- `base.js` : les mêmes données, rangées en tables. Une requête SQL affichée est une vraie requête : le test la lance et compare la réponse.
+- `vente.js` : les questions posées au visiteur au bas des vues (une par vue), le calcul avec ses chiffres, la démarche. Aucun prix, aucune promesse de gain, rien n'est envoyé ni gardé.
+- Sous chaque étape, un graphique et un tableau pour vérifier l'outil : il n'a jamais raison d'office.
+- `partage.png` : l'image d'aperçu quand on envoie le lien. À refaire si le titre ou la carte changent.
 
 ## Le moteur
 

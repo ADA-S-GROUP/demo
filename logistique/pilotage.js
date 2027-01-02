@@ -153,7 +153,7 @@ export const vues = {
   },
   matieres: {
     titre: 'Combien de jours on tient avec ce qu’on a', seuil: 5, lecture: 'Sous 5 jours, l’approvisionneur est prévenu.',
-    stocks: [['Malt', 18], ['Houblon', 41], ['Levure', 9], ['Canettes blonde', 8], ['Canettes football', 2], ['Cartons', 12], ['Caisses vides rendues', 7]],
+    stocks: [['Malt', 18], ['Houblon', 41], ['Levure', 9], ['Canettes blonde', 8], ['Canettes football', 0], ['Cartons', 12], ['Caisses vides rendues', 7]],
   },
   production: {
     titre: 'La semaine de la ligne canettes, à Strasbourg, en palettes', lecture: 'Le football passe de mercredi à vendredi : les canettes arrivent jeudi.',

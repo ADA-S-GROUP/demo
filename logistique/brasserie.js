@@ -90,6 +90,7 @@ const etapes = {
 export const brasserie = {
   nom: 'Houblonval',
   logo: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 10H22V28H6Z" fill="#E9B949"/><path d="M22 14H28V24H22" fill="none" stroke="#fff" stroke-width="3"/><path d="M4 10V6H9V3H16V5H23V10Z" fill="#fff"/></svg>',
+  pour: 'Pour ceux qui stockent à plusieurs endroits, et décident eux-mêmes de leurs envois.',
   titre: 'Chaque matin, il manque des palettes quelque part.',
   texte: 'L’équipe trouve toujours une solution, et le camion part. Mais ses outils ne se parlent pas, et il ne reste plus de temps pour chercher pourquoi. Alors, le lendemain, ça recommence.',
   chiffres: [

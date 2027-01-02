@@ -73,10 +73,12 @@ export function graphique(hote, depart) {
     const bord = spec.ici !== undefined ? x(spec.ici) - pas / 2 : 0;
     const limites = seuils.map((s) => `<path class="seuil" style="--c:${s.couleur}" d="M${g},${f(y(s.v))}H${L - d}"/>${L < 760 ? '' : `<text class="seuil__nom" x="${g + 6}" y="${f(y(s.v) - 6)}">${esc(s.nom)}</text>`}`).join('');
     const marques = (spec.marques ?? []).map((m) => { const w = m.t.length * 7.6 + 12, X = Math.max(g + w / 2, Math.min(L - d - w / 2, x(m.i))); const Y = y(m.v ?? 0) - 4; return `<g class="marque"><path d="M${f(X - w / 2)},${f(Y - 29)}h${f(w)}v22H${f(x(m.i) + 5)}L${f(x(m.i))},${f(Y)}L${f(x(m.i) - 5)},${f(Y - 7)}H${f(X - w / 2)}Z"/><text x="${f(X)}" y="${f(Y - 13)}">${esc(m.t)}</text></g>`; }).join('');
+    // Sur un petit écran, « Aujourd'hui » passe à gauche du trait quand une marque prend sa place.
+    const gauche = (spec.marques ?? []).some((m) => x(m.i) > bord && Math.min(L - d, x(m.i) + m.t.length * 3.8) - m.t.length * 7.6 - 12 < bord + 84);
     dessin.innerHTML = `<svg width="${L}" height="${H}" aria-hidden="true"><defs><clipPath id="${clip}"><rect class="${animer ? 'rideau' : ''}" x="0" y="0" width="${L}" height="${H}"/></clipPath></defs>
       ${spec.ici !== undefined ? `<rect class="demain" x="${f(bord)}" y="${h}" width="${f(L - d - bord)}" height="${H - h - b}"/>` : ''}${grille.join('')}
       <g clip-path="url(#${clip})">${traces}${courbes}</g>${limites}
-      ${spec.ici !== undefined && !spec.sansTrait ? `<path class="aujourdhui" d="M${f(bord)},${h - 8}V${H - b}"/><text class="aujourdhui__nom" x="${f(Math.min(bord, L - 90) + 6)}" y="${h - 12}">${esc(spec.nomIci ?? 'Aujourd’hui')}</text>` : ''}
+      ${spec.ici !== undefined && !spec.sansTrait ? `<path class="aujourdhui" d="M${f(bord)},${h - 8}V${H - b}"/><text class="aujourdhui__nom" x="${f(gauche ? bord - 6 : Math.min(bord, L - 90) + 6)}" y="${h - 12}"${gauche ? ' style="text-anchor:end"' : ''}>${esc(spec.nomIci ?? 'Aujourd’hui')}</text>` : ''}
       ${marques}${dates}<path class="curseur" d=""/></svg>`;
     zone.style.height = `${H}px`;
     zone.setAttribute('aria-label', `${spec.resume ?? ''} Graphique en ${spec.unite}. Les flèches gauche et droite lisent chaque point.`);

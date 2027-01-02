@@ -68,7 +68,7 @@ export function verifier(el, etat, cas) {
     }
     if (c.bas && c.remonte) t.push(`${c.bas.i <= 0 ? 'Le stock repasse' : `Il passe sous la sécurité ${quand(c.bas.i)}, et repasse`} ${DESSUS} ${quand(c.remonte.i)}.`);
     else if (!c.bas) t.push(`Le stock reste ${DESSUS} de la sécurité.`);
-    if (c.reste > 0) t.push(`Quand l’édition s’arrêtera, il en restera&nbsp;${nb(c.reste)}.`);
+    if (f.p === 'footppd') t.push('C’est une opération, pas un flux : après la finale, on n’en vend plus. <button class="lien" data-aller="operation">Voir comment on la finit</button>');
     return t.join(' ');
   }
 

@@ -5,7 +5,7 @@ Les démonstrations d'ADA's Group, un dossier par démo. Les réponses sont pré
 - `/` : l'accueil, où l'on choisit
 - `/cerveau/` : la même demande faite à l'IA, sans puis avec le cerveau d'entreprise
 - `/onboarding/` : l'accueil d'un nouveau client dans un cabinet comptable
-- `/logistique/` : l'outil interne d'une brasserie (le pilotage, chaque étape du flux avec ses graphiques, la cause des ruptures, le manuel, les projets)
+- `/logistique/` : l'outil interne d'une brasserie (le pilotage, chaque étape du flux avec ses graphiques, la cause des ruptures, le manuel, les projets, la fin d'une édition limitée, la base de données), et sept questions pour parler du flux du visiteur
 
 ## Lancer
 

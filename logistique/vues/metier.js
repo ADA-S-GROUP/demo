@@ -20,7 +20,7 @@ const jours = (l) => l.map((d) => ({ court: jourCourt(d.i), long: maj(jourLong(d
 // Chaque métier : une question, ses choix, et pour un choix donné le graphique, la phrase à retenir, le tableau.
 const metiers = {
   prevision: {
-    titre: 'Avait-on bien prévu ?', aide: 'Douze semaines de ventes, face à ce qui était annoncé quatre semaines avant.', depart: 'zero', nom: 'La bière',
+    titre: 'Avait-on bien prévu ?', aide: 'Douze semaines de ventes, face à ce qui était annoncé quatre semaines avant.', depart: 'zero', nom: 'La bière', renvoi: ['L’édition football n’est pas ici : elle ne se vend qu’une fois, il n’y a pas d’historique à comparer.', 'Voir l’opération'],
     choix: [toutes, ...ventes].map((b) => [b.id, b.nom]),
     vue(id) {
       const b = [toutes, ...ventes].find((x) => x.id === id), e = ecartDePrevision(b, 4), fort = Math.abs(e) >= 0.05;
@@ -38,7 +38,7 @@ const metiers = {
     })),
   },
   matieres: {
-    titre: 'Le stock tient-il jusqu’à la prochaine livraison ?', aide: 'Ce qui entre, ce que la production utilise, et ce qui reste.', depart: 'Canettes football', nom: 'La matière',
+    titre: 'Le stock tient-il jusqu’à la prochaine livraison ?', aide: 'Ce qui entre, ce que la production utilise, et ce qui reste.', depart: 'Canettes blonde', nom: 'La matière', renvoi: ['Les canettes football n’ont pas de courbe ici : l’édition s’arrête, il n’y a plus qu’à finir ce qui est commandé.', 'Voir comment on les finit'],
     choix: matieres.map((m) => [m.nom, m.nom]),
     vue(id) {
       const m = matieres.find((x) => x.nom === id), ici = m.jours.findIndex((d) => d.i >= 0), bas = m.jours.some((d) => d.i >= 0 && d.stock < m.seuil);
@@ -114,7 +114,7 @@ export function metier(el, id, { etat, aller }) {
   const m = metiers[id];
   let choix = m.depart, dessin = null;
   el.innerHTML = `<h2>${txt(m.titre)}</h2><p class="chapo">${txt(m.aide)}</p><div class="choix" role="group" aria-label="${esc(m.nom)}">${m.choix.map(([v, t]) => `<button data-choisir="${esc(v)}">${esc(t)}</button>`).join('')}</div>
-    <p class="constat" aria-live="polite"></p><div class="verif__graphe"></div>${m.table()}`;
+    <p class="constat" aria-live="polite"></p><div class="verif__graphe"></div>${m.table()}${m.renvoi ? `<p class="renvoi">${txt(m.renvoi[0])} <button class="lien" data-aller="operation">${txt(m.renvoi[1])}</button></p>` : ''}`;
   function tout() {
     const v = m.vue(choix), hote = el.querySelector('.verif__graphe');
     for (const b of el.querySelectorAll('[data-choisir]')) b.setAttribute('aria-pressed', b.dataset.choisir === choix);

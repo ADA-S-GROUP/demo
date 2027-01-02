@@ -10,8 +10,9 @@ export function contexte() {
   return {
     suite: ['Voir l’outil de l’équipe', 'pilotage'],
     html: `
-    <section class="heros"><div class="heros__texte"><h1>${esc(b.titre)}</h1><p>${txt(b.texte)}</p>
-      <dl>${b.chiffres.map((c) => `<div><dt>${nb(c.n)}</dt><dd>${txt(c.t)}</dd></div>`).join('')}</dl></div>${carte(b)}
+    <section class="heros"><div class="heros__texte"><small class="heros__pour">${txt(b.pour)}</small><h1>${esc(b.titre)}</h1><p>${txt(b.texte)}</p>
+      <dl>${b.chiffres.map((c) => `<div><dt>${nb(c.n)}</dt><dd>${txt(c.t)}</dd></div>`).join('')}</dl>
+      <div class="heros__actions"><button class="btn" data-aller="pilotage">Ouvrir l’outil</button><button class="btn btn--clair" data-aller="vous">Et chez vous ?</button></div></div>${carte(b)}
       <p class="heros__cle"><span><i class="carre"></i>Brasserie</span><span><i></i>Entrepôt</span></p></section>
     <section class="bloc deux"><div><h2>Ce qu’on vend</h2>
       <table class="gamme"><thead><tr><th><span class="cache">Bière</span></th>${b.formats.map((f) => `<th scope="col">${esc(f.nom)}</th>`).join('')}</tr></thead>

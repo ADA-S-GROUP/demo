@@ -2,6 +2,8 @@
 import { brasserie } from '../brasserie.js';
 import { allouer, commandes, TOUTES } from '../journee.js';
 import { cas, causes, etatDuFlux, incompletes, motifs, OBJECTIF, passage } from '../pilotage.js';
+import { finale, operation } from '../operation.js';
+import { jourSimple } from '../suivi.js';
 import { coche, compter, courbe, esc, flux, fleche, nb, txt } from '../dessin.js';
 import { surEtape } from './contexte.js';
 
@@ -29,6 +31,8 @@ function rubans() {
 export function pilotage({ etat, aller }) {
   const fin = incompletes.at(-1), debut = incompletes[0];
   const seules = allouer(TOUTES).filter((c) => c.statut === 'auto').length, reste = cas.filter((c) => !(c.id in etat.decisions)).length;
+  const o = operation(etat.operation), pret = etat.operation.decidee;
+  const suiteOperation = pret ? `La fin est préparée : la ligne repasse sur la classique le ${jourSimple(o.retour.jour)}.` : `Avec le plan actuel, ${o.fin === null ? 'l’édition tient jusqu’à la finale' : `l’édition manque dès le ${jourSimple(o.fin)}`}, et il reste des canettes vides pour ${nb(o.canettes)} palettes.`;
   const sous = (id) => (id === 'allocation' && !reste ? 'Tout est décidé' : id === 'allocation' ? `${reste} à décider` : etatDuFlux[id]?.t);
   return {
     suite: reste ? ['Trouver une solution pour les trois commandes', 'flux/allocation'] : ['Chercher la cause d’une rupture', 'enquete/girouette'],
@@ -41,6 +45,7 @@ export function pilotage({ etat, aller }) {
         <p>Les ${seules} autres, sur ${commandes.length}, ont déjà leur stock.</p>
         <ul>${cas.map((c) => `<li><button data-aller="flux/allocation" class="${c.id in etat.decisions ? 'fait' : ''}"><b>${c.id in etat.decisions ? coche : `−${c.manque}`}</b><span>${esc(c.client)}<small>${c.id in etat.decisions ? esc(c.options[etat.decisions[c.id]].t) : `${esc(c.entrepot)}, pour ${txt(c.pour)}`}</small></span>${fleche}</button></li>`).join('')}</ul></section>
     </div>
+    <section class="encours${pret ? ' pret' : ''}"><p class="grand">${finale}</p><div><h2>jours avant la fin de l’édition football</h2><p>${txt(suiteOperation)}</p></div><button class="btn${pret ? ' btn--clair' : ''}" data-aller="operation">${pret ? 'Revoir' : 'Préparer la fin'}</button></section>
     <section class="bloc bloc--carte"><h2>Le flux ce matin</h2><p class="chapo">Cinq étapes demandent un coup d’œil. Touchez-en une pour l’ouvrir.</p>
       ${flux(brasserie.etapes, { sous, alertes: Object.keys(etatDuFlux).filter((id) => etatDuFlux[id].alerte && !(id === 'allocation' && !reste)) })}</section>
     <section class="bloc bloc--carte"><h2>La cause est rarement celle qu’on note</h2>
